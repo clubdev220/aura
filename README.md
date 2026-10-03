@@ -83,3 +83,5 @@ npx eslint . && npx next typegen && npx tsc --noEmit && npm run build
 - Volume persistant obligatoire : `/app/storage/documents` (documents internes).
 - Tâche planifiée quotidienne : `curl -fsS -X POST -H "Authorization: Bearer $TACHES_SECRET" https://laura-ca.com/api/taches/quotidiennes`.
 - Les secrets de production sont saisis dans Coolify, jamais dans le dépôt.
+
+<!-- Essai du déploiement d aperçu par pull request. -->
