@@ -1,8 +1,9 @@
+import { cheminInterneSur } from "@/lib/redirection";
 import { ConnexionForm } from "./connexion-form";
 
 export default async function ConnexionPage(props: PageProps<"/connexion">) {
   const searchParams = await props.searchParams;
-  const callbackUrl = typeof searchParams.callbackUrl === "string" ? searchParams.callbackUrl : "/membres";
+  const callbackUrl = cheminInterneSur(searchParams.callbackUrl);
 
   return (
     <div className="mx-auto flex max-w-md flex-col px-6 py-24">
