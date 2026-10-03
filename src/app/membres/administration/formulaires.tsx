@@ -55,13 +55,12 @@ export function FormulaireCreationMembre() {
 
 export function BoutonStatutMembre({ membreId, statut }: { membreId: string; statut: "ACTIF" | "INACTIF" }) {
   const nouveauStatut = statut === "ACTIF" ? "INACTIF" : "ACTIF";
-  const [etat, formAction, enCours] = useActionState(
-    changerStatutMembreAction.bind(null, membreId, nouveauStatut),
-    undefined,
-  );
+  const [etat, formAction, enCours] = useActionState(changerStatutMembreAction, undefined);
 
   return (
     <form action={formAction}>
+      <input type="hidden" name="membreId" value={membreId} />
+      <input type="hidden" name="statut" value={nouveauStatut} />
       <button disabled={enCours} className="text-aura-navy underline disabled:opacity-50">
         {statut === "ACTIF" ? "Désactiver" : "Réactiver"}
       </button>

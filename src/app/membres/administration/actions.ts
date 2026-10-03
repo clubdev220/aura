@@ -78,17 +78,17 @@ const changerStatutSchema = z.object({
   statut: z.enum(["ACTIF", "INACTIF"]),
 });
 
-// Utilisée via `.bind(null, membreId, statut)` avec useActionState (fonctionne aussi sans JavaScript).
 export async function changerStatutMembreAction(
-  membreId: string,
-  statut: "ACTIF" | "INACTIF",
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  _etat?: EtatFormulaire,
+  _etat: EtatFormulaire,
+  formData: FormData,
 ): Promise<EtatFormulaire> {
   const session = await sessionAdmin();
   if (!session) return { erreur: MESSAGE_ACCES_ADMIN };
 
-  const resultat = changerStatutSchema.safeParse({ membreId, statut });
+  const resultat = changerStatutSchema.safeParse({
+    membreId: formData.get("membreId"),
+    statut: formData.get("statut"),
+  });
   if (!resultat.success) return { erreur: "Requête invalide." };
 
   const membre = await prisma.membre.findUnique({
