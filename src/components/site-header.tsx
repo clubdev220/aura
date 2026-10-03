@@ -22,7 +22,7 @@ export async function SiteHeader() {
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="L'AURA — Accueil">
           <Image src="/logo-aura-embleme.png" alt="" width={40} height={40} className="h-10 w-10" />
-          <span className="font-display text-lg font-bold tracking-wide text-aura-navy">L&rsquo;AURA</span>
+          <span className="font-display text-lg font-bold tracking-wide text-aura-navy lg:hidden xl:inline">L&rsquo;AURA</span>
         </Link>
 
         <NavPrincipale links={navLinks} />

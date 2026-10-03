@@ -10,11 +10,12 @@ export function NavPrincipale({ links }: { links: NavLink[] }) {
 
   return (
     <nav aria-label="Navigation principale" className="hidden lg:block">
-      <ul className="flex items-center gap-4 xl:gap-6">
+      <ul className="flex items-center gap-3 xl:gap-6">
         {links.map((link) => {
           const actif = estActif(pathname, link.href);
           return (
-            <li key={link.href}>
+            // Entre lg et xl, l'emblème du logo mène à l'accueil : le lien « Accueil » est masqué pour gagner de la place.
+            <li key={link.href} className={link.href === "/" ? "hidden xl:list-item" : undefined}>
               <Link
                 href={link.href}
                 aria-current={actif ? "page" : undefined}
