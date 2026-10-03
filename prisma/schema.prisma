@@ -52,9 +52,15 @@ model User {
   role         Role     @default(MEMBRE)
   createdAt    DateTime @default(now())
 
+  // Étape 3 — comptes membres
+  doitChangerMotDePasse Boolean   @default(false)
+  motDePasseModifieLe   DateTime?
+
   membre    Membre?
   articles  Article[]
   documents Document[]
+
+  jetonsReinitialisation JetonReinitialisation[]
 }
 
 model Membre {
@@ -126,4 +132,31 @@ model Document {
   uploadedById String
   uploadedBy   User       @relation(fields: [uploadedById], references: [id])
   createdAt    DateTime   @default(now())
+}
+
+// Étape 3 — jeton de réinitialisation du mot de passe (stocké haché, usage unique)
+model JetonReinitialisation {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  hashJeton String    @unique
+  expireLe  DateTime
+  utiliseLe DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Étape 3 — messages reçus par le formulaire de contact
+model MessageContact {
+  id             String   @id @default(cuid())
+  nom            String
+  courriel       String
+  sujet          String
+  message        String
+  ip             String?
+  courrielEnvoye Boolean  @default(false)
+  createdAt      DateTime @default(now())
+
+  @@index([createdAt])
 }
