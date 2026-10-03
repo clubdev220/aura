@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { creerMembreAction, changerStatutMembreAction } from "./actions";
+import { BoutonStatutMembre, FormulaireCreationMembre } from "./formulaires";
 
 export default async function AdministrationPage() {
   const session = await auth();
@@ -19,35 +19,7 @@ export default async function AdministrationPage() {
 
       <section className="mt-8 rounded-lg border border-black/10 p-5">
         <h2 className="font-semibold text-aura-navy">Ajouter un membre</h2>
-        <form action={creerMembreAction} className="mt-4 grid gap-3 sm:grid-cols-2">
-          <input name="prenom" placeholder="Prénom" required className="rounded-md border border-black/20 px-3 py-2" />
-          <input name="nom" placeholder="Nom" required className="rounded-md border border-black/20 px-3 py-2" />
-          <input
-            name="email"
-            type="email"
-            placeholder="Courriel"
-            required
-            className="rounded-md border border-black/20 px-3 py-2 sm:col-span-2"
-          />
-          <select name="categorie" className="rounded-md border border-black/20 px-3 py-2">
-            <option value="ACTIF">Membre actif</option>
-            <option value="FONDATEUR">Membre fondateur</option>
-          </select>
-          <input
-            name="motDePasse"
-            type="text"
-            placeholder="Mot de passe temporaire (8+ caractères)"
-            required
-            minLength={8}
-            className="rounded-md border border-black/20 px-3 py-2"
-          />
-          <button
-            type="submit"
-            className="rounded-md bg-aura-navy px-4 py-2 font-semibold text-white hover:opacity-90 sm:col-span-2"
-          >
-            Créer le membre
-          </button>
-        </form>
+        <FormulaireCreationMembre />
       </section>
 
       <section className="mt-8 overflow-x-auto rounded-lg border border-black/10">
@@ -71,17 +43,7 @@ export default async function AdministrationPage() {
                 <td className="px-4 py-3">{m.categorie === "FONDATEUR" ? "Fondateur" : "Actif"}</td>
                 <td className="px-4 py-3">{m.statut === "ACTIF" ? "Actif" : "Inactif"}</td>
                 <td className="px-4 py-3">
-                  <form
-                    action={changerStatutMembreAction.bind(
-                      null,
-                      m.id,
-                      m.statut === "ACTIF" ? "INACTIF" : "ACTIF",
-                    )}
-                  >
-                    <button className="text-aura-navy underline">
-                      {m.statut === "ACTIF" ? "Désactiver" : "Réactiver"}
-                    </button>
-                  </form>
+                  <BoutonStatutMembre membreId={m.id} statut={m.statut} />
                 </td>
               </tr>
             ))}

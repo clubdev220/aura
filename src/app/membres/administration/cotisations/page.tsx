@@ -1,6 +1,6 @@
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { enregistrerCotisationAction } from "./actions";
+import { FormulaireCotisation } from "./formulaire-cotisation";
 
 export default async function CotisationsPage() {
   const session = await auth();
@@ -47,28 +47,12 @@ export default async function CotisationsPage() {
                       : "Non enregistrée"}
                   </td>
                   <td className="px-4 py-3">
-                    <form action={enregistrerCotisationAction} className="flex flex-wrap items-center gap-2">
-                      <input type="hidden" name="membreId" value={m.id} />
-                      <input type="hidden" name="annee" value={anneeActuelle} />
-                      <input
-                        name="montant"
-                        placeholder="Montant"
-                        defaultValue={cotisation?.montant.toString() ?? ""}
-                        className="w-24 rounded-md border border-black/20 px-2 py-1"
-                      />
-                      <select
-                        name="statut"
-                        defaultValue={cotisation?.statut ?? "EN_ATTENTE"}
-                        className="rounded-md border border-black/20 px-2 py-1"
-                      >
-                        <option value="EN_ATTENTE">En attente</option>
-                        <option value="PAYEE">Payée</option>
-                        <option value="EN_RETARD">En retard</option>
-                      </select>
-                      <button type="submit" className="rounded-md bg-aura-navy px-3 py-1 text-white">
-                        Enregistrer
-                      </button>
-                    </form>
+                    <FormulaireCotisation
+                      membreId={m.id}
+                      annee={anneeActuelle}
+                      montant={cotisation?.montant.toString() ?? ""}
+                      statut={cotisation?.statut ?? "EN_ATTENTE"}
+                    />
                   </td>
                 </tr>
               );
