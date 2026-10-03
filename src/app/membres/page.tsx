@@ -1,12 +1,32 @@
+import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { filtreMandatActif } from "@/lib/conseil";
+import { LIBELLES_POSTE } from "@/lib/contenu";
+import { formaterDate, formaterDateHeure } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
 export default async function TableauDeBordPage() {
   const session = await auth();
   const membre = await prisma.membre.findUnique({
     where: { userId: session!.user.id },
-    include: { rolesCA: true, cotisations: { orderBy: { annee: "desc" } } },
+    include: { rolesCA: { where: filtreMandatActif(new Date()) }, cotisations: { orderBy: { annee: "desc" } } },
   });
+
+  // Étape 4 : dernières actualités et prochains événements visibles par les membres.
+  const visibilites = session!.user.role === "ADMIN" ? ["PUBLIC", "MEMBRES", "ADMIN"] as const : ["PUBLIC", "MEMBRES"] as const;
+  const maintenant = new Date();
+  const [actualites, evenements] = await Promise.all([
+    prisma.article.findMany({
+      where: { statut: "PUBLIE", visibilite: { in: [...visibilites] } },
+      orderBy: { publishedAt: "desc" },
+      take: 3,
+    }),
+    prisma.evenement.findMany({
+      where: { visibilite: { in: [...visibilites] }, OR: [{ dateFin: { gte: maintenant } }, { dateFin: null, dateDebut: { gte: maintenant } }] },
+      orderBy: { dateDebut: "asc" },
+      take: 3,
+    }),
+  ]);
 
   return (
     <div>
@@ -29,7 +49,7 @@ export default async function TableauDeBordPage() {
             </p>
             {membre.rolesCA.length > 0 && (
               <p className="mt-2 text-sm text-black/60">
-                Poste(s) au C.A. : {membre.rolesCA.map((r) => r.poste).join(", ")}
+                Poste(s) au C.A. : {membre.rolesCA.map((r) => LIBELLES_POSTE[r.poste]).join(", ")}
               </p>
             )}
           </div>
@@ -61,6 +81,58 @@ export default async function TableauDeBordPage() {
           </div>
         </div>
       )}
+
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <section className="rounded-lg border border-black/10 p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-sm text-black/60">Dernières actualités</h2>
+            <Link href="/membres/actualites" className="text-xs text-aura-navy underline">
+              Tout voir
+            </Link>
+          </div>
+          {actualites.length === 0 ? (
+            <p className="mt-2 text-sm text-black/60">Aucune actualité pour le moment.</p>
+          ) : (
+            <ul className="mt-2 space-y-3">
+              {actualites.map((a) => (
+                <li key={a.id}>
+                  <Link href={`/actualites/${a.slug ?? a.id}`} className="font-medium text-aura-navy hover:text-aura-red">
+                    {a.titre}
+                  </Link>
+                  <p className="text-xs text-black/50">
+                    {formaterDate(a.publishedAt)}
+                    {a.visibilite === "MEMBRES" && <span className="ml-2 font-semibold text-aura-green">Membres</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+        <section className="rounded-lg border border-black/10 p-5">
+          <div className="flex items-baseline justify-between">
+            <h2 className="text-sm text-black/60">Prochains événements</h2>
+            <Link href="/membres/evenements" className="text-xs text-aura-navy underline">
+              Tout voir
+            </Link>
+          </div>
+          {evenements.length === 0 ? (
+            <p className="mt-2 text-sm text-black/60">Aucun événement à venir.</p>
+          ) : (
+            <ul className="mt-2 space-y-3">
+              {evenements.map((e) => (
+                <li key={e.id}>
+                  <p className="font-medium text-aura-navy">{e.titre}</p>
+                  <p className="text-xs text-black/50">
+                    {formaterDateHeure(e.dateDebut)}
+                    {e.lieu ? ` · ${e.lieu}` : ""}
+                    {e.visibilite === "MEMBRES" && <span className="ml-2 font-semibold text-aura-green">Membres</span>}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
