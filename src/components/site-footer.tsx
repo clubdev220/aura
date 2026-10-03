@@ -23,14 +23,16 @@ const colonnes = [
 
 export function SiteFooter() {
   return (
-    <footer className="mt-auto border-t border-black/10 bg-aura-navy text-white/80">
+    <footer className="zone-sombre mt-auto border-t border-black/10 bg-aura-navy text-white/80">
       <div className="mx-auto grid max-w-6xl gap-10 px-6 py-14 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <div className="flex items-center gap-2">
-            <Image src="/logo-aura.png" alt="L'AURA" width={36} height={36} className="rounded-full" />
+          <div className="flex items-center gap-3">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white">
+              <Image src="/logo-aura-embleme.png" alt="" width={28} height={28} className="h-7 w-7" />
+            </span>
             <span className="font-display text-lg font-bold text-white">L&rsquo;AURA</span>
           </div>
-          <p className="mt-3 text-sm text-white/60">
+          <p className="mt-3 text-sm text-white/70">
             L&rsquo;excellence au service du codéveloppement entre le Canada et l&rsquo;Afrique.
           </p>
         </div>
@@ -41,7 +43,10 @@ export function SiteFooter() {
             <ul className="mt-4 space-y-2">
               {col.liens.map((lien) => (
                 <li key={lien.href}>
-                  <Link href={lien.href} className="text-sm text-white/70 hover:text-white">
+                  <Link
+                    href={lien.href}
+                    className="text-sm text-white/75 underline-offset-4 transition-colors hover:text-white hover:underline"
+                  >
                     {lien.label}
                   </Link>
                 </li>
@@ -52,14 +57,19 @@ export function SiteFooter() {
 
         <div>
           <p className="text-sm font-semibold uppercase tracking-wide text-aura-gold">Contact</p>
-          <ul className="mt-4 space-y-3 text-sm text-white/70">
+          <ul className="mt-4 space-y-3 text-sm text-white/75">
             <li className="flex items-start gap-2">
-              <MapPin size={16} className="mt-0.5 shrink-0" />
+              <MapPin size={16} className="mt-0.5 shrink-0" aria-hidden />
               <span>Québec, Canada</span>
             </li>
-            <li className="flex items-start gap-2">
-              <Mail size={16} className="mt-0.5 shrink-0" />
-              <span>info@laura-codeveloppement.org</span>
+            <li className="flex min-w-0 items-start gap-2">
+              <Mail size={16} className="mt-0.5 shrink-0" aria-hidden />
+              <a
+                href="mailto:info@laura-codeveloppement.org"
+                className="break-all underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                info@laura-codeveloppement.org
+              </a>
             </li>
           </ul>
         </div>
