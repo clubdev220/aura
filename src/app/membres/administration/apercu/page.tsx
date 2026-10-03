@@ -4,6 +4,7 @@ import { sessionAvec } from "@/lib/autorisation";
 import { aPermission } from "@/lib/permissions";
 import { anneeCourante } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { marquerRetards } from "@/lib/cotisations";
 
 function Indicateur({ libelle, valeur, detail, accent }: { libelle: string; valeur: string | number; detail?: string; accent: string }) {
   return (
@@ -19,6 +20,7 @@ export default async function ApercuAdminPage() {
   const session = await sessionAvec("apercu.voir");
   if (!session) return <AccesRefuse />;
   const peut = (p: Parameters<typeof aPermission>[1]) => aPermission(session.user.role, p);
+  await marquerRetards();
   const annee = anneeCourante();
   const maintenant = new Date();
 

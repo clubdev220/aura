@@ -1,10 +1,14 @@
 // Paramètres de l'association modifiables depuis l'administration (stockés en base).
 
-import { INSTRUCTIONS_PAIEMENT_DEFAUT } from "@/lib/adhesion";
+import { CATEGORIES_COTISATION, INSTRUCTIONS_PAIEMENT_DEFAUT } from "@/lib/adhesion";
 import { prisma } from "@/lib/prisma";
 
 export const PARAMETRES = {
   instructionsPaiement: { cle: "adhesion.instructionsPaiement", defaut: INSTRUCTIONS_PAIEMENT_DEFAUT },
+  montantIndividuel: { cle: "cotisation.montant.INDIVIDUEL", defaut: String(CATEGORIES_COTISATION.INDIVIDUEL.montantDefaut) },
+  montantEntrepreneur: { cle: "cotisation.montant.ENTREPRENEUR", defaut: String(CATEGORIES_COTISATION.ENTREPRENEUR.montantDefaut) },
+  montantPartenaire: { cle: "cotisation.montant.PARTENAIRE", defaut: String(CATEGORIES_COTISATION.PARTENAIRE.montantDefaut) },
+  delaiGraceJours: { cle: "cotisation.delaiGraceJours", defaut: "30" },
 } as const;
 
 export type NomParametre = keyof typeof PARAMETRES;

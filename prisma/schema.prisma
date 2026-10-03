@@ -57,6 +57,15 @@ enum StatutCotisation {
   EN_RETARD
 }
 
+// Lot C
+enum ModePaiement {
+  INTERAC
+  VIREMENT
+  COMPTANT
+  CHEQUE
+  AUTRE
+}
+
 enum Visibilite {
   PUBLIC
   MEMBRES
@@ -86,6 +95,7 @@ model User {
   jetonsReinitialisation JetonReinitialisation[]
   actionsJournal         JournalAction[]
   demandesTraitees       DemandeAdhesion[] @relation("DemandeTraitee")
+  cotisationsValidees    Cotisation[]      @relation("CotisationValidee")
 }
 
 model Membre {
@@ -133,7 +143,19 @@ model Cotisation {
   datePaiement  DateTime?
   statut        StatutCotisation @default(EN_ATTENTE)
 
+  // Lot C — échéance (1er janvier ou date d'adhésion), détails du paiement et reçu
+  echeance     DateTime?
+  modePaiement ModePaiement?
+  reference    String?
+  note         String?
+  numeroRecu   String?   @unique
+  valideeLe    DateTime?
+  valideeParId String?
+  valideePar   User?     @relation("CotisationValidee", fields: [valideeParId], references: [id], onDelete: SetNull)
+  createdAt    DateTime  @default(now())
+
   @@unique([membreId, annee])
+  @@index([annee, statut])
 }
 
 model Evenement {

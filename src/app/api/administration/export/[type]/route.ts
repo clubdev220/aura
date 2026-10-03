@@ -3,6 +3,8 @@
 import { LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import { sessionAvec } from "@/lib/autorisation";
 import { journaliser } from "@/lib/journal";
+import { formaterMontant, LIBELLES_MODE_PAIEMENT } from "@/lib/cotisations";
+import { CATEGORIES_COTISATION } from "@/lib/adhesion";
 import { LIBELLES_ROLE } from "@/lib/permissions";
 import { genererCsv, reponseCsv } from "@/lib/csv";
 import { anneeCourante, versChampDate } from "@/lib/dates";
@@ -51,7 +53,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/administrati
       include: { user: { select: { email: true } }, cotisations: { where: { annee } } },
     });
     const csv = genererCsv(
-      ["Année", "Nom", "Prénom", "Courriel", "Statut du membre", "Montant", "Statut de la cotisation", "Date de paiement"],
+      ["Année", "Nom", "Prénom", "Courriel", "Statut du membre", "Catégorie", "Montant", "Statut de la cotisation", "Date de paiement", "Mode de paiement", "Référence", "N° de reçu"],
       membres.map((m) => {
         const c = m.cotisations[0];
         return [
@@ -60,9 +62,13 @@ export async function GET(request: Request, ctx: RouteContext<"/api/administrati
           m.prenom,
           m.user.email,
           LIBELLES_STATUT_MEMBRE[m.statut],
-          c ? c.montant.toFixed(2).replace(".", ",") : "",
+          m.categorieCotisation ? CATEGORIES_COTISATION[m.categorieCotisation].libelle : "",
+          c ? formaterMontant(c.montant) : "",
           c ? LIBELLES_STATUT_COTISATION[c.statut] : "Non enregistrée",
           c?.datePaiement ? versChampDate(c.datePaiement) : "",
+          c?.modePaiement ? LIBELLES_MODE_PAIEMENT[c.modePaiement] : "",
+          c?.reference ?? "",
+          c?.statut === "PAYEE" ? (c.numeroRecu ?? "") : "",
         ];
       }),
     );

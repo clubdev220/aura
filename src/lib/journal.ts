@@ -16,6 +16,7 @@ export const LIBELLES_ACTION = {
   "adhesion.refusee": "Demande d'adhésion refusée",
   "parametre.modifie": "Paramètre modifié",
   "cotisation.enregistree": "Cotisation enregistrée",
+  "cotisation.generees": "Cotisations de l'année générées",
   "article.cree": "Actualité créée",
   "article.modifie": "Actualité modifiée",
   "article.supprime": "Actualité supprimée",

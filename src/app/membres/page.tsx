@@ -6,9 +6,11 @@ import { LIBELLES_POSTE } from "@/lib/contenu";
 import { formaterDate, formaterDateHeure } from "@/lib/dates";
 import { estEquipe } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { formaterMontant, marquerRetards } from "@/lib/cotisations";
 
 export default async function TableauDeBordPage() {
   const session = await auth();
+  await marquerRetards();
   const membre = await prisma.membre.findUnique({
     where: { userId: session!.user.id },
     include: { rolesCA: { where: filtreMandatActif(new Date()) }, cotisations: { orderBy: { annee: "desc" } } },
@@ -63,8 +65,16 @@ export default async function TableauDeBordPage() {
             ) : (
               <ul className="mt-2 space-y-1 text-sm">
                 {membre.cotisations.map((c) => (
-                  <li key={c.id} className="flex justify-between">
-                    <span>{c.annee}</span>
+                  <li key={c.id} className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span>
+                      {c.annee} · {formaterMontant(c.montant)}
+                      {c.statut === "PAYEE" && c.numeroRecu && (
+                         
+                        <a href={`/api/cotisations/${c.id}/recu`} className="ml-2 text-xs font-semibold text-aura-navy underline">
+                          Reçu (PDF)
+                        </a>
+                      )}
+                    </span>
                     <span
                       className={
                         c.statut === "PAYEE"

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { CATEGORIES_COTISATION } from "@/lib/adhesion";
 import { exigerPermission } from "@/lib/autorisation";
+import { montantsParCategorie } from "@/lib/cotisations";
 import { anneeCourante } from "@/lib/dates";
 import { courrielAdhesionRefusee, envoyerCourriel } from "@/lib/email";
 import { creerInvitation } from "@/lib/invitation";
@@ -45,7 +46,7 @@ export async function accepterDemandeAction(_etat: EtatDecision, formData: FormD
   }
 
   const annee = anneeCourante();
-  const montant = CATEGORIES_COTISATION[demande.categorieCotisation].montantDefaut;
+  const montant = (await montantsParCategorie())[demande.categorieCotisation];
   // Mot de passe aléatoire jamais communiqué : le membre choisit le sien via le lien d'invitation.
   const passwordHash = await hacherMotDePasse(randomBytes(32).toString("base64url"));
 
@@ -67,7 +68,8 @@ export async function accepterDemandeAction(_etat: EtatDecision, formData: FormD
               pays: demande.pays,
               organisation: demande.organisation,
               categorieCotisation: demande.categorieCotisation,
-              cotisations: { create: { annee, montant, statut: "EN_ATTENTE" } },
+              // Nouveau membre : la cotisation est due à la date d'adhésion (délai de grâce ensuite).
+              cotisations: { create: { annee, montant, statut: "EN_ATTENTE", echeance: new Date() } },
             },
           },
         },
