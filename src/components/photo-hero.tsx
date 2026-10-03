@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 export function PhotoHero({
   src,
@@ -10,9 +11,8 @@ export function PhotoHero({
   children: ReactNode;
 }) {
   return (
-    <section className="relative overflow-hidden py-24 text-white">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} className="absolute inset-0 h-full w-full object-cover" loading="eager" />
+    <section className="zone-sombre relative overflow-hidden py-24 text-white">
+      <Image src={src} alt={alt} fill preload sizes="100vw" className="object-cover" />
       <div className="absolute inset-0 bg-gradient-to-t from-aura-navy via-aura-navy/85 to-aura-navy/60" />
       <div className="relative mx-auto max-w-3xl px-6 text-center">{children}</div>
     </section>
