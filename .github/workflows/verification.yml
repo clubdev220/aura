@@ -1,0 +1,49 @@
+name: Vérification
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: verification-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  verification:
+    name: Lint, typage et construction
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      # Valeurs factices : la vérification ne se connecte à aucune base ni messagerie.
+      DATABASE_URL: postgresql://ci:ci@localhost:5432/ci
+      AUTH_SECRET: valeur-factice-pour-la-verification-uniquement
+      NEXT_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Dépendances
+        run: npm ci --no-audit --no-fund
+
+      - name: Client Prisma
+        run: npx prisma generate
+
+      - name: Lint
+        run: npx eslint .
+
+      - name: Typage
+        run: npx next typegen && npx tsc --noEmit
+
+      - name: Construction
+        run: npm run build
+
+      - name: Vulnérabilités connues (dépendances de production)
+        run: npm audit --omit=dev --audit-level=high

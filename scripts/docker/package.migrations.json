@@ -1,0 +1,11 @@
+{
+  "name": "aura-migrations",
+  "private": true,
+  "description": "Prisma CLI seul, utilisé au démarrage du conteneur pour appliquer les migrations.",
+  "dependencies": {
+    "prisma": "6.19.3"
+  },
+  "overrides": {
+    "deepmerge-ts": "^8.0.2"
+  }
+}

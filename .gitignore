@@ -45,3 +45,30 @@ next-env.d.ts
 
 # documents internes téléversés (hors public/, volume Docker en production)
 /storage
+
+# ─── Fichiers sensibles ou propres à chaque poste : jamais dans le dépôt ───
+# Secrets et configuration locale
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.crt
+id_rsa*
+id_ed25519*
+*.avant-smtp
+# Sauvegardes et exports de base de données (les migrations prisma/migrations/**/migration.sql restent suivies)
+*.dump
+*.sql.gz
+backups/
+# Outils d'assistance IA et réglages d'éditeur personnels
+CLAUDE.md
+AGENTS.md
+.claude/
+.cursor/
+.vscode/
+.idea/
+# Fichiers temporaires
+*.log
+*.tmp
+.cache/
