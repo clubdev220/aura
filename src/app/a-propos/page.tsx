@@ -1,5 +1,13 @@
+import { metadataPage } from "@/lib/seo";
 import { PhotoHero } from "@/components/photo-hero";
 import { WeavePattern } from "@/components/weave-pattern";
+
+export const metadata = metadataPage({
+  titre: "Qui sommes-nous",
+  description:
+    "L'AURA — Transition Partenariale : organisation à but non lucratif, apolitique et d'utilité publique basée au Québec. Nos valeurs et notre gouvernance.",
+  chemin: "/a-propos",
+});
 
 const valeurs = [
   {
@@ -39,7 +47,7 @@ export default function AProposPage() {
   return (
     <div>
       <PhotoHero
-        src="https://images.pexels.com/photos/14644823/pexels-photo-14644823.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        src="/images/chateau-frontenac-quebec.webp"
         alt="Château Frontenac et la ville de Québec"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">Qui sommes-nous</p>
@@ -54,7 +62,7 @@ export default function AProposPage() {
 
       <section className="mx-auto max-w-5xl px-6 py-24">
         <div className="mb-14 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">Nos valeurs</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold-dark">Nos valeurs</p>
           <h2 className="font-display mt-3 text-3xl font-bold text-aura-navy">Ce qui nous guide</h2>
         </div>
         <div className="grid gap-x-10 sm:grid-cols-2">
@@ -74,7 +82,7 @@ export default function AProposPage() {
         <WeavePattern className="text-aura-navy" opacity={0.05} />
         <div className="relative mx-auto max-w-5xl px-6">
           <div className="mb-14 max-w-2xl">
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">Gouvernance</p>
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold-dark">Gouvernance</p>
             <h2 className="font-display mt-3 text-3xl font-bold text-aura-navy">
               Comment L&rsquo;AURA est gouvernée
             </h2>

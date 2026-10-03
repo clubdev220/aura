@@ -1,7 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { WeavePattern } from "@/components/weave-pattern";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const axes = [
   {
@@ -45,28 +50,29 @@ export default function HomePage() {
   return (
     <div>
       {/* HERO */}
-      <section className="relative overflow-hidden text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="https://images.pexels.com/photos/2889701/pexels-photo-2889701.jpeg?auto=compress&cs=tinysrgb&w=1920"
+      <section className="zone-sombre relative overflow-hidden text-white">
+        <Image
+          src="/images/montreal-nuit-mont-royal.webp"
           alt="Vue nocturne de la ville de Montréal depuis le Mont-Royal"
-          className="absolute inset-0 h-full w-full object-cover"
-          loading="eager"
+          fill
+          preload
+          sizes="100vw"
+          className="object-cover"
         />
         <div className="absolute inset-0 bg-gradient-to-r from-aura-navy via-aura-navy/90 to-aura-navy/50" />
-        <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-28 lg:grid-cols-[1.3fr_0.7fr] lg:py-36">
-          <div>
+        <div className="relative mx-auto grid max-w-6xl items-center gap-16 px-6 py-20 sm:py-28 lg:grid-cols-[1.3fr_0.7fr] lg:py-36">
+          <div className="min-w-0">
             <p className="border-l-2 border-aura-gold pl-4 text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">
               Transition Partenariale — Canada · Québec · Afrique
             </p>
-            <h1 className="font-display mt-8 text-5xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl">
+            <h1 className="font-display mt-8 text-[2rem] font-bold leading-[1.05] min-[360px]:text-4xl min-[440px]:text-5xl sm:text-6xl lg:text-[3.5rem] xl:text-7xl">
               L&rsquo;excellence
               <br />
               au service du
               <br />
               codéveloppement
             </h1>
-            <p className="mt-8 max-w-lg text-lg text-white/70">
+            <p className="mt-8 max-w-lg text-base text-white/75 sm:text-lg">
               L&rsquo;AURA jette un pont culturel, scientifique, social et professionnel entre le Canada
               et l&rsquo;Afrique, dans un esprit strictement apolitique et d&rsquo;utilité publique.
             </p>
@@ -79,7 +85,7 @@ export default function HomePage() {
               </Link>
               <Link
                 href="/a-propos"
-                className="inline-flex items-center gap-2 border-2 border-white/40 px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:border-white"
+                className="inline-flex items-center gap-2 border-2 border-white/40 px-7 py-3 text-sm font-semibold uppercase tracking-wide text-white transition hover:border-white hover:bg-white/10"
               >
                 Qui sommes-nous
               </Link>
@@ -88,7 +94,7 @@ export default function HomePage() {
 
           <div className="hidden justify-self-end lg:flex lg:flex-col lg:items-center">
             <div className="flex h-52 w-52 items-center justify-center border border-white/20 p-6">
-              <Image src="/logo-aura.png" alt="Emblème de L'AURA" width={160} height={160} />
+              <Image src="/logo-aura.png" alt="Emblème de L'AURA" width={160} height={160} className="h-40 w-40" />
             </div>
             <p className="mt-4 text-center text-xs uppercase tracking-[0.3em] text-white/60">
               Fondée 2026
@@ -114,19 +120,21 @@ export default function HomePage() {
       <section className="mx-auto max-w-6xl px-6 py-20">
         <div className="grid gap-1 sm:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://images.pexels.com/photos/13116381/pexels-photo-13116381.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            <Image
+              src="/images/poignee-de-main-partenaires.webp"
               alt="Poignée de main entre deux partenaires en Afrique"
-              className="h-full w-full object-cover grayscale transition duration-500 hover:grayscale-0"
+              fill
+              sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
+              className="object-cover grayscale transition duration-500 hover:grayscale-0"
             />
           </div>
           <div className="relative aspect-[4/3] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="https://images.pexels.com/photos/35633192/pexels-photo-35633192.jpeg?auto=compress&cs=tinysrgb&w=1200"
+            <Image
+              src="/images/tissus-africains.webp"
               alt="Tissus traditionnels africains aux motifs colorés"
-              className="h-full w-full object-cover grayscale transition duration-500 hover:grayscale-0"
+              fill
+              sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
+              className="object-cover grayscale transition duration-500 hover:grayscale-0"
             />
           </div>
         </div>
@@ -139,7 +147,7 @@ export default function HomePage() {
       <section className="mx-auto max-w-5xl px-6 py-24">
         <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold-dark">
               Notre feuille de route
             </p>
             <h2 className="font-display mt-3 text-3xl font-bold text-aura-navy sm:text-4xl">
@@ -152,11 +160,11 @@ export default function HomePage() {
 
           <ol>
             {axes.map((axe, i) => (
-              <li key={axe.titre} className="flex gap-6 border-t border-black/10 py-6 first:pt-0">
-                <span className="font-display shrink-0 text-3xl font-bold text-black/25">
+              <li key={axe.titre} className="flex gap-4 border-t border-black/10 py-6 first:pt-0">
+                <span aria-hidden className="font-display shrink-0 text-3xl font-bold text-black/25">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h3 className="font-semibold text-aura-navy">{axe.titre}</h3>
                   <p className="mt-1 text-sm text-black/60">{axe.texte}</p>
                 </div>
@@ -167,7 +175,7 @@ export default function HomePage() {
       </section>
 
       {/* PLAN D'ACTION TEASER */}
-      <section className="relative overflow-hidden bg-aura-navy py-24 text-white">
+      <section className="zone-sombre relative overflow-hidden bg-aura-navy py-24 text-white">
         <WeavePattern className="text-aura-gold" opacity={0.08} />
         <div className="relative mx-auto max-w-3xl px-6 text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">
