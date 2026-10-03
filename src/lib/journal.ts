@@ -11,6 +11,10 @@ export const LIBELLES_ACTION = {
   "membre.statut": "Statut d'un membre changé",
   "membre.role": "Rôle d'un membre changé",
   "membre.supprime": "Membre supprimé",
+  "membre.invitation": "Lien d'accès généré",
+  "adhesion.acceptee": "Demande d'adhésion acceptée",
+  "adhesion.refusee": "Demande d'adhésion refusée",
+  "parametre.modifie": "Paramètre modifié",
   "cotisation.enregistree": "Cotisation enregistrée",
   "article.cree": "Actualité créée",
   "article.modifie": "Actualité modifiée",
@@ -34,12 +38,14 @@ export type CodeAction = keyof typeof LIBELLES_ACTION;
 /** Familles d'actions proposées comme filtre sur la page du journal. */
 export const FAMILLES_ACTION: Record<string, string> = {
   membre: "Membres",
+  adhesion: "Adhésions",
   cotisation: "Cotisations",
   article: "Actualités",
   evenement: "Événements",
   document: "Documents",
   conseil: "Conseil",
   export: "Exports",
+  parametre: "Paramètres",
 };
 
 type Cible = { type: string; id?: string | null; libelle?: string | null };

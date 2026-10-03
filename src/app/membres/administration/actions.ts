@@ -83,7 +83,7 @@ export async function creerMembreAction(_etat: EtatFormulaire, formData: FormDat
 
 const changerStatutSchema = z.object({
   membreId: z.string().min(1).max(64),
-  statut: z.enum(["ACTIF", "INACTIF"]),
+  statut: z.enum(["ACTIF", "SUSPENDU", "INACTIF"]),
 });
 
 export async function changerStatutMembreAction(
@@ -106,7 +106,7 @@ export async function changerStatutMembreAction(
   if (!membre) return { erreur: "Membre introuvable." };
   if (!peutGererCompte(session, membre.user.role)) return { erreur: MESSAGE_COMPTE_EQUIPE };
 
-  if (resultat.data.statut === "INACTIF") {
+  if (resultat.data.statut !== "ACTIF") {
     // Un utilisateur ne peut pas se désactiver lui-même (il se bloquerait dehors).
     if (membre.userId === session.user.id) return { erreur: "Vous ne pouvez pas désactiver votre propre compte." };
     if (await estDernierAdministrateurActif(membre.userId)) return { erreur: MESSAGE_DERNIER_ADMIN };

@@ -53,8 +53,8 @@ export function FormulaireCreationMembre() {
   );
 }
 
-export function BoutonStatutMembre({ membreId, statut }: { membreId: string; statut: "ACTIF" | "INACTIF" }) {
-  const nouveauStatut = statut === "ACTIF" ? "INACTIF" : "ACTIF";
+export function BoutonStatutMembre({ membreId, statut }: { membreId: string; statut: "ACTIF" | "SUSPENDU" | "INACTIF" }) {
+  const nouveauStatut = statut === "ACTIF" ? "SUSPENDU" : "ACTIF";
   const [etat, formAction, enCours] = useActionState(changerStatutMembreAction, undefined);
 
   return (
@@ -62,7 +62,7 @@ export function BoutonStatutMembre({ membreId, statut }: { membreId: string; sta
       <input type="hidden" name="membreId" value={membreId} />
       <input type="hidden" name="statut" value={nouveauStatut} />
       <button disabled={enCours} className="text-aura-navy underline disabled:opacity-50">
-        {statut === "ACTIF" ? "Désactiver" : "Réactiver"}
+        {statut === "ACTIF" ? "Suspendre" : "Réactiver"}
       </button>
       {etat?.erreur && (
         <p role="alert" className="mt-1 text-xs text-aura-red">

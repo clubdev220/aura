@@ -26,7 +26,10 @@ const schemaMembre = z.object({
     .max(30, "Numéro de téléphone trop long.")
     .refine((v) => v === "" || /^[0-9+().\s-]{7,30}$/.test(v), "Numéro de téléphone invalide."),
   categorie: z.enum(["FONDATEUR", "ACTIF"], { error: "Catégorie invalide." }),
-  statut: z.enum(["ACTIF", "INACTIF"], { error: "Statut invalide." }),
+  statut: z.enum(["ACTIF", "SUSPENDU", "INACTIF"], { error: "Statut invalide." }),
+  ville: z.string().trim().max(100, "Ville trop longue."),
+  pays: z.string().trim().max(100, "Pays trop long."),
+  organisation: z.string().trim().max(150, "Organisation trop longue."),
   // Absent du formulaire pour qui ne peut pas attribuer les rôles : le rôle actuel est alors conservé.
   role: z.enum(ROLES, { error: "Rôle invalide." }).optional(),
 });
@@ -52,6 +55,9 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
     categorie: formData.get("categorie"),
     statut: formData.get("statut"),
     role: formData.get("role") ?? undefined,
+    ville: formData.get("ville") ?? "",
+    pays: formData.get("pays") ?? "",
+    organisation: formData.get("organisation") ?? "",
   });
   if (!resultat.success) return { erreur: resultat.error.issues[0].message };
   const d = resultat.data;
@@ -75,7 +81,16 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
       prisma.user.update({ where: { id: membre.userId }, data: { email: d.email, role: nouveauRole } }),
       prisma.membre.update({
         where: { id: membre.id },
-        data: { prenom: d.prenom, nom: d.nom, telephone: d.telephone || null, categorie: d.categorie, statut: d.statut },
+        data: {
+          prenom: d.prenom,
+          nom: d.nom,
+          telephone: d.telephone || null,
+          categorie: d.categorie,
+          statut: d.statut,
+          ville: d.ville || null,
+          pays: d.pays || null,
+          organisation: d.organisation || null,
+        },
       }),
     ]);
   } catch (e) {

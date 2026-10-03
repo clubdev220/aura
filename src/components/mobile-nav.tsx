@@ -112,14 +112,24 @@ export function MobileNav({
                   </form>
                 </div>
               ) : (
+                <div className="mt-4 flex flex-col gap-3">
+                <Link
+                  href="/devenir-membre"
+                  aria-current={estActif(pathname, "/devenir-membre") ? "page" : undefined}
+                  onClick={() => fermer()}
+                  className="border-2 border-aura-gold bg-aura-gold px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-aura-navy transition-colors hover:bg-transparent"
+                >
+                  Devenir membre
+                </Link>
                 <Link
                   href="/connexion"
                   aria-current={estActif(pathname, "/connexion") ? "page" : undefined}
                   onClick={() => fermer()}
-                  className="mt-4 border-2 border-aura-navy bg-aura-navy px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-transparent hover:text-aura-navy"
+                  className="border-2 border-aura-navy bg-aura-navy px-4 py-3 text-center text-xs font-semibold uppercase tracking-wide text-white transition-colors hover:bg-transparent hover:text-aura-navy"
                 >
                   Connexion membre
                 </Link>
+                </div>
               )}
             </nav>
           </div>

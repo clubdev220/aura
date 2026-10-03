@@ -22,7 +22,7 @@ export default async function ApercuAdminPage() {
   const annee = anneeCourante();
   const maintenant = new Date();
 
-  const [actifs, total, parStatut, totalPaye, evenementsAVenir, brouillons, documents, actifsSansCotisation] = await Promise.all([
+  const [actifs, total, parStatut, totalPaye, evenementsAVenir, brouillons, documents, actifsSansCotisation, demandesEnAttente] = await Promise.all([
     prisma.membre.count({ where: { statut: "ACTIF" } }),
     prisma.membre.count(),
     prisma.cotisation.groupBy({ by: ["statut"], where: { annee }, _count: { _all: true } }),
@@ -31,6 +31,7 @@ export default async function ApercuAdminPage() {
     prisma.article.count({ where: { statut: "BROUILLON" } }),
     prisma.document.count(),
     prisma.membre.count({ where: { statut: "ACTIF", cotisations: { none: { annee } } } }),
+    prisma.demandeAdhesion.count({ where: { statut: "EN_ATTENTE" } }),
   ]);
 
   const nb = (statut: string) => parStatut.find((s) => s.statut === statut)?._count._all ?? 0;
@@ -42,6 +43,15 @@ export default async function ApercuAdminPage() {
   return (
     <div>
       <EnTeteAdmin titre="Vue d'ensemble" description={`Indicateurs clés de l'association pour l'année ${annee}.`} />
+
+      {peut("adhesions.valider") && demandesEnAttente > 0 && (
+        <Link
+          href="/membres/administration/adhesions"
+          className="mt-6 block border-l-4 border-aura-gold bg-aura-gold/10 px-4 py-3 text-sm text-aura-navy hover:bg-aura-gold/20"
+        >
+          <strong>{demandesEnAttente}</strong> demande(s) d&rsquo;adhésion en attente de décision →
+        </Link>
+      )}
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <Indicateur libelle="Membres actifs" valeur={actifs} detail={`${total} membre(s) au total`} accent="border-aura-navy" />

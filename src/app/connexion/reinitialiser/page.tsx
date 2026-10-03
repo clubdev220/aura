@@ -14,10 +14,14 @@ export default async function ReinitialiserPage(props: PageProps<"/connexion/rei
   const searchParams = await props.searchParams;
   const jeton = typeof searchParams.jeton === "string" ? searchParams.jeton : "";
   const valide = await trouverJetonValide(jeton);
+  const invitation = searchParams.invitation === "1";
 
   return (
     <div className="mx-auto flex max-w-md flex-col px-6 py-24">
-      <h1 className="text-2xl font-bold text-aura-navy">Choisir un nouveau mot de passe</h1>
+      <h1 className="text-2xl font-bold text-aura-navy">{invitation ? "Bienvenue à L’AURA" : "Choisir un nouveau mot de passe"}</h1>
+      {invitation && valide && (
+        <p className="mt-2 text-black/70">Choisissez le mot de passe qui vous servira à vous connecter à l&rsquo;espace membres.</p>
+      )}
       {valide ? (
         <>
           <p className="mt-2 text-black/60">Ce lien ne peut servir qu&rsquo;une seule fois.</p>

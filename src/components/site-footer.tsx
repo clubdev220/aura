@@ -18,6 +18,7 @@ const colonnes = [
       { href: "/actualites", label: "Actualités" },
       { href: "/evenements", label: "Événements" },
       { href: "/contact", label: "Contact" },
+      { href: "/devenir-membre", label: "Devenir membre" },
       { href: "/connexion", label: "Espace membres" },
     ],
   },

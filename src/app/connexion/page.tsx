@@ -21,6 +21,12 @@ export default async function ConnexionPage(props: PageProps<"/connexion">) {
           Mot de passe oublié ?
         </Link>
       </p>
+      <p className="mt-8 border-t border-black/10 pt-6 text-sm text-black/60">
+        Pas encore membre ?{" "}
+        <Link href="/devenir-membre" className="font-medium text-aura-navy underline">
+          Faire une demande d&rsquo;adhésion
+        </Link>
+      </p>
     </div>
   );
 }

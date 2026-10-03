@@ -199,17 +199,25 @@ export default function HomePage() {
 
       {/* CTA MEMBRES */}
       <section className="mx-auto max-w-3xl px-6 py-24 text-center">
-        <h2 className="font-display text-2xl font-bold text-aura-navy">Vous êtes membre de L&rsquo;AURA ?</h2>
+        <h2 className="font-display text-2xl font-bold text-aura-navy">Rejoignez L&rsquo;AURA</h2>
         <p className="mx-auto mt-3 max-w-xl text-black/60">
-          Accédez à l&rsquo;espace membres pour consulter l&rsquo;annuaire, vos cotisations et les
-          documents internes de l&rsquo;association.
+          Étudiant, entrepreneur ou institution : devenez membre et participez au codéveloppement entre le Canada et
+          l&rsquo;Afrique. Déjà membre ? Accédez à l&rsquo;annuaire, à vos cotisations et aux documents internes.
         </p>
+        <div className="mt-7 flex flex-wrap justify-center gap-4">
+        <Link
+          href="/devenir-membre"
+          className="inline-flex items-center gap-2 border-2 border-aura-gold bg-aura-gold px-7 py-3 text-sm font-semibold uppercase tracking-wide text-aura-navy transition hover:bg-transparent"
+        >
+          Devenir membre <ArrowRight size={16} />
+        </Link>
         <Link
           href="/connexion"
-          className="mt-7 inline-flex items-center gap-2 border-2 border-aura-navy px-7 py-3 text-sm font-semibold uppercase tracking-wide text-aura-navy transition hover:bg-aura-navy hover:text-white"
+          className="inline-flex items-center gap-2 border-2 border-aura-navy px-7 py-3 text-sm font-semibold uppercase tracking-wide text-aura-navy transition hover:bg-aura-navy hover:text-white"
         >
           Accéder à l&rsquo;espace membres <ArrowRight size={16} />
         </Link>
+        </div>
       </section>
     </div>
   );

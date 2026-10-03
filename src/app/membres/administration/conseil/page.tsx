@@ -102,7 +102,7 @@ export default async function AdminConseilPage({ searchParams }: PageProps<"/mem
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {etat(r) === "a-venir" && <Pastille couleur="or">À venir</Pastille>}
-                  {r.membre.statut === "INACTIF" && <Pastille couleur="rouge">Membre inactif (masqué)</Pastille>}
+                  {r.membre.statut !== "ACTIF" && <Pastille couleur="rouge">Membre inactif (masqué)</Pastille>}
                 </div>
               </div>
               <details className="mt-2">

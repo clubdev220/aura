@@ -53,7 +53,7 @@ async function utilisateurAutorise(userId: string) {
     },
   });
   if (!user) return null;
-  if (user.membre?.statut === "INACTIF") return null;
+  if (user.membre && user.membre.statut !== "ACTIF") return null;
   return user;
 }
 
@@ -96,7 +96,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const passwordValid = await bcrypt.compare(password, user.passwordHash);
         if (!passwordValid) return null;
 
-        if (user.membre?.statut === "INACTIF") {
+        if (user.membre && user.membre.statut !== "ACTIF") {
           throw new CompteDesactiveError();
         }
 

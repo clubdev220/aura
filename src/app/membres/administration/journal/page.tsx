@@ -8,7 +8,7 @@ import { prisma } from "@/lib/prisma";
 
 const PAR_PAGE = 50;
 
-const LIBELLES_VALEUR: Record<string, string> = { ACTIF: "Actif", INACTIF: "Inactif", PAYEE: "Payée", EN_ATTENTE: "En attente", EN_RETARD: "En retard" };
+const LIBELLES_VALEUR: Record<string, string> = { ACTIF: "Actif", SUSPENDU: "Suspendu", INACTIF: "Ancien membre", PAYEE: "Payée", EN_ATTENTE: "En attente", EN_RETARD: "En retard" };
 
 function libelleValeur(valeur: unknown): string {
   if (typeof valeur !== "string") return String(valeur);

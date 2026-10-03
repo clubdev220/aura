@@ -1,3 +1,4 @@
+import { LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import { filtreMandatActif } from "@/lib/conseil";
 import { LIBELLES_POSTE } from "@/lib/contenu";
 import { prisma } from "@/lib/prisma";
@@ -29,7 +30,7 @@ export default async function AnnuairePage() {
                   {m.prenom} {m.nom}
                 </td>
                 <td className="px-4 py-3">{m.categorie === "FONDATEUR" ? "Fondateur" : "Actif"}</td>
-                <td className="px-4 py-3">{m.statut === "ACTIF" ? "Actif" : "Inactif"}</td>
+                <td className="px-4 py-3">{LIBELLES_STATUT_MEMBRE[m.statut]}</td>
                 <td className="px-4 py-3">{m.rolesCA.map((r) => LIBELLES_POSTE[r.poste]).join(", ") || "—"}</td>
               </tr>
             ))}

@@ -45,9 +45,19 @@ export async function SiteHeader() {
               </form>
             </>
           ) : (
-            <Link href="/connexion" className={boutonPrincipal}>
-              Connexion membre
-            </Link>
+            <>
+              <Link
+                href="/devenir-membre"
+                className="whitespace-nowrap border-2 border-aura-gold bg-aura-gold px-4 py-2 text-xs font-semibold uppercase tracking-wide text-aura-navy transition-colors hover:bg-transparent"
+              >
+                <span className="xl:hidden">Adhérer</span>
+                <span className="hidden xl:inline">Devenir membre</span>
+              </Link>
+              <Link href="/connexion" className={boutonPrincipal}>
+                <span className="xl:hidden">Connexion</span>
+                <span className="hidden xl:inline">Connexion membre</span>
+              </Link>
+            </>
           )}
         </div>
 

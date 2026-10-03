@@ -5,6 +5,7 @@ import { sessionAvec } from "@/lib/autorisation";
 import { peutGererCompte } from "@/lib/garde-fous";
 import { aPermission, DESCRIPTIONS_ROLE, LIBELLES_ROLE, ROLES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { BoutonInvitation } from "../../adhesions/formulaires";
 import { modifierMembreAction, supprimerMembreAction } from "../actions";
 
 export default async function ModifierMembrePage({ params }: PageProps<"/membres/administration/membres/[id]">) {
@@ -91,8 +92,27 @@ export default async function ModifierMembrePage({ params }: PageProps<"/membres
           </label>
           <select id="statut" name="statut" defaultValue={membre.statut} className={CLASSE_CHAMP}>
             <option value="ACTIF">Actif</option>
-            <option value="INACTIF">Inactif</option>
+            <option value="SUSPENDU">Suspendu (accès bloqué)</option>
+            <option value="INACTIF">Ancien membre (accès bloqué)</option>
           </select>
+        </div>
+        <div>
+          <label htmlFor="ville" className={CLASSE_LIBELLE}>
+            Ville <span className="font-normal text-black/50">(facultatif)</span>
+          </label>
+          <input id="ville" name="ville" maxLength={100} defaultValue={membre.ville ?? ""} className={CLASSE_CHAMP} />
+        </div>
+        <div>
+          <label htmlFor="pays" className={CLASSE_LIBELLE}>
+            Pays <span className="font-normal text-black/50">(facultatif)</span>
+          </label>
+          <input id="pays" name="pays" maxLength={100} defaultValue={membre.pays ?? ""} className={CLASSE_CHAMP} />
+        </div>
+        <div className="sm:col-span-2">
+          <label htmlFor="organisation" className={CLASSE_LIBELLE}>
+            Entreprise, profession ou organisation <span className="font-normal text-black/50">(facultatif)</span>
+          </label>
+          <input id="organisation" name="organisation" maxLength={150} defaultValue={membre.organisation ?? ""} className={CLASSE_CHAMP} />
         </div>
         {peutChangerRole ? (
           <fieldset className="sm:col-span-2">
@@ -127,6 +147,17 @@ export default async function ModifierMembrePage({ params }: PageProps<"/membres
         )}
       </FormulaireAction>
 
+      {membre.statut === "ACTIF" && (
+        <section className="mt-10 rounded-lg border border-black/10 p-5">
+          <h2 className="font-semibold text-aura-navy">Accès à l&rsquo;espace membres</h2>
+          <p className="mt-1 mb-4 text-sm text-black/60">
+            Génère un lien personnel (valable 7 jours, usage unique) pour que le membre choisisse un nouveau mot de passe : utile pour un
+            nouveau membre ou un mot de passe oublié. Il est envoyé par courriel, ou affiché ici si l&rsquo;envoi n&rsquo;est pas configuré.
+          </p>
+          <BoutonInvitation membreId={membre.id} />
+        </section>
+      )}
+
       {peutSupprimer && (
         <section className="mt-10 rounded-lg border border-aura-red/30 p-5">
           <h2 className="font-semibold text-aura-red">Supprimer ce membre</h2>
@@ -139,7 +170,7 @@ export default async function ModifierMembrePage({ params }: PageProps<"/membres
                 seront supprimés définitivement.
                 {membre.user._count.articles + membre.user._count.documents > 0 &&
                   " Ses actualités et documents seront rattachés à votre compte."}{" "}
-                Pour simplement suspendre l&rsquo;accès, passez plutôt son statut à « Inactif ».
+                Pour simplement bloquer l&rsquo;accès, passez plutôt son statut à « Suspendu » ou « Ancien membre ».
               </p>
               <FormulaireAction
                 action={supprimerMembreAction}

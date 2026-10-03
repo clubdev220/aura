@@ -193,3 +193,60 @@ export function courrielMessageContact(m: {
     }),
   };
 }
+
+export function courrielInvitation(prenom: string, url: string, dureeJours: number) {
+  return {
+    sujet: "Bienvenue à L'AURA — activez votre espace membre",
+    ...gabarit({
+      titre: "Bienvenue à L'AURA",
+      paragraphes: [
+        `Bonjour ${prenom},`,
+        "Votre accès à l'espace membres de L'AURA est prêt. Pour l'activer, choisissez votre mot de passe en utilisant le lien ci-dessous.",
+        `Ce lien est personnel, valable ${dureeJours} jours et utilisable une seule fois.`,
+      ],
+      bouton: { libelle: "Choisir mon mot de passe", url },
+      note: "Si vous n'attendiez pas ce courriel, ignorez-le simplement.",
+    }),
+  };
+}
+
+export function courrielAccuseAdhesion(prenom: string, categorie: string, instructions: string) {
+  return {
+    sujet: "Votre demande d'adhésion à L'AURA a bien été reçue",
+    ...gabarit({
+      titre: "Demande d'adhésion reçue",
+      paragraphes: [
+        `Bonjour ${prenom},`,
+        `Merci pour votre demande d'adhésion à L'AURA (catégorie : ${categorie}). Elle sera étudiée par le conseil d'administration, et nous vous informerons de sa décision.`,
+        instructions,
+      ],
+      note: "Vous avez accepté la Convention d'adhésion et d'engagement ainsi que la Charte de confidentialité de L'AURA.",
+    }),
+  };
+}
+
+export function courrielNouvelleDemande(d: { nom: string; categorie: string; url: string }) {
+  return {
+    sujet: `[Adhésion] Nouvelle demande : ${d.nom}`,
+    ...gabarit({
+      titre: "Nouvelle demande d'adhésion",
+      paragraphes: [`${d.nom} a envoyé une demande d'adhésion (catégorie : ${d.categorie}).`, "Elle attend la décision du conseil."],
+      bouton: { libelle: "Étudier la demande", url: d.url },
+    }),
+  };
+}
+
+export function courrielAdhesionRefusee(prenom: string, motif: string) {
+  return {
+    sujet: "Votre demande d'adhésion à L'AURA",
+    ...gabarit({
+      titre: "Réponse à votre demande d'adhésion",
+      paragraphes: [
+        `Bonjour ${prenom},`,
+        "Après étude, le conseil d'administration de L'AURA n'a pas pu donner une suite favorable à votre demande d'adhésion.",
+        `Motif : ${motif}`,
+        "Nous vous remercions de l'intérêt que vous portez à L'AURA.",
+      ],
+    }),
+  };
+}

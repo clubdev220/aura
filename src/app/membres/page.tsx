@@ -1,3 +1,4 @@
+import { LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { filtreMandatActif } from "@/lib/conseil";
@@ -46,7 +47,7 @@ export default async function TableauDeBordPage() {
             </p>
             <p className="mt-1 text-sm text-black/60">
               Catégorie : {membre.categorie === "FONDATEUR" ? "Fondateur" : "Actif"} · Statut :{" "}
-              {membre.statut === "ACTIF" ? "Actif" : "Inactif"}
+              {LIBELLES_STATUT_MEMBRE[membre.statut]}
             </p>
             {membre.rolesCA.length > 0 && (
               <p className="mt-2 text-sm text-black/60">

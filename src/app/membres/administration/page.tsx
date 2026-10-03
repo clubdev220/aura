@@ -1,3 +1,4 @@
+import { LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import Link from "next/link";
 import { AccesRefuse, MessageFlash, Pastille } from "@/components/admin/ui";
 import { sessionAvec } from "@/lib/autorisation";
@@ -57,7 +58,7 @@ export default async function AdministrationPage({ searchParams }: PageProps<"/m
                 </td>
                 <td className="px-4 py-3">{m.user.email}</td>
                 <td className="px-4 py-3">{m.categorie === "FONDATEUR" ? "Fondateur" : "Actif"}</td>
-                <td className="px-4 py-3">{m.statut === "ACTIF" ? "Actif" : "Inactif"}</td>
+                <td className="px-4 py-3">{LIBELLES_STATUT_MEMBRE[m.statut]}</td>
                 <td className="px-4 py-3">
                   <Pastille couleur={m.user.role === "MEMBRE" ? "gris" : m.user.role === "ADMIN" ? "navy" : "or"}>
                     {LIBELLES_ROLE[m.user.role]}

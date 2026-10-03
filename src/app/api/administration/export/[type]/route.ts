@@ -1,5 +1,6 @@
 // Exports CSV réservés aux administrateurs : /api/administration/export/membres et /cotisations?annee=AAAA
 
+import { LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import { sessionAvec } from "@/lib/autorisation";
 import { journaliser } from "@/lib/journal";
 import { LIBELLES_ROLE } from "@/lib/permissions";
@@ -30,7 +31,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/administrati
         m.user.email,
         m.telephone,
         m.categorie === "FONDATEUR" ? "Fondateur" : "Actif",
-        m.statut === "ACTIF" ? "Actif" : "Inactif",
+        LIBELLES_STATUT_MEMBRE[m.statut],
         LIBELLES_ROLE[m.user.role],
         versChampDate(m.dateAdhesion),
       ]),
@@ -58,7 +59,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/administrati
           m.nom,
           m.prenom,
           m.user.email,
-          m.statut === "ACTIF" ? "Actif" : "Inactif",
+          LIBELLES_STATUT_MEMBRE[m.statut],
           c ? c.montant.toFixed(2).replace(".", ",") : "",
           c ? LIBELLES_STATUT_COTISATION[c.statut] : "Non enregistrée",
           c?.datePaiement ? versChampDate(c.datePaiement) : "",

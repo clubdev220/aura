@@ -33,6 +33,9 @@ export const PAGES_PUBLIQUES = [
   { chemin: "/mission", priorite: 0.8, frequence: "yearly" },
   { chemin: "/plan-action", priorite: 0.7, frequence: "yearly" },
   { chemin: "/actualites", priorite: 0.7, frequence: "weekly" },
+  { chemin: "/evenements", priorite: 0.7, frequence: "weekly" },
+  { chemin: "/devenir-membre", priorite: 0.8, frequence: "yearly" },
+  { chemin: "/conseil", priorite: 0.5, frequence: "yearly" },
   { chemin: "/contact", priorite: 0.5, frequence: "yearly" },
 ] as const;
 

@@ -25,7 +25,22 @@ enum CategorieMembre {
 
 enum StatutMembre {
   ACTIF
+  SUSPENDU
+  // Affiché « Ancien membre »
   INACTIF
+}
+
+// Lot B — catégories de cotisation de la Convention d'adhésion
+enum CategorieCotisation {
+  INDIVIDUEL
+  ENTREPRENEUR
+  PARTENAIRE
+}
+
+enum StatutDemande {
+  EN_ATTENTE
+  ACCEPTEE
+  REFUSEE
 }
 
 enum PosteCA {
@@ -70,6 +85,7 @@ model User {
 
   jetonsReinitialisation JetonReinitialisation[]
   actionsJournal         JournalAction[]
+  demandesTraitees       DemandeAdhesion[] @relation("DemandeTraitee")
 }
 
 model Membre {
@@ -82,6 +98,13 @@ model Membre {
   categorie      CategorieMembre @default(ACTIF)
   statut         StatutMembre    @default(ACTIF)
   dateAdhesion   DateTime        @default(now())
+
+  // Lot B — informations issues de la demande d'adhésion
+  categorieCotisation CategorieCotisation?
+  ville               String?
+  pays                String?
+  organisation        String?
+  demandeAdhesion     DemandeAdhesion?
 
   rolesCA     RoleCA[]
   cotisations Cotisation[]
@@ -205,4 +228,44 @@ model JournalAction {
 
   @@index([createdAt])
   @@index([action])
+}
+
+// Lot B — demande d'adhésion reçue par le formulaire public « Devenir membre »
+model DemandeAdhesion {
+  id                  String              @id @default(cuid())
+  createdAt           DateTime            @default(now())
+  statut              StatutDemande       @default(EN_ATTENTE)
+  prenom              String
+  nom                 String
+  courriel            String
+  telephone           String?
+  ville               String
+  pays                String
+  categorieCotisation CategorieCotisation
+  organisation        String?
+  motivation          String
+  // Preuve d'engagement : nom saisi comme signature, versions des documents acceptés, consentement
+  signatureNom        String
+  versionConvention   String
+  versionCharte       String
+  consentementDonnees Boolean
+  ip                  String?
+  // Un compte existait déjà avec ce courriel au moment de la demande
+  compteExistant      Boolean             @default(false)
+  traiteeLe           DateTime?
+  traiteeParId        String?
+  traiteePar          User?               @relation("DemandeTraitee", fields: [traiteeParId], references: [id], onDelete: SetNull)
+  motifRefus          String?
+  membreId            String?             @unique
+  membre              Membre?             @relation(fields: [membreId], references: [id], onDelete: SetNull)
+
+  @@index([statut, createdAt])
+  @@index([courriel])
+}
+
+// Lot B — paramètres de l'association modifiables depuis l'administration
+model Parametre {
+  cle       String   @id
+  valeur    String
+  updatedAt DateTime @updatedAt
 }

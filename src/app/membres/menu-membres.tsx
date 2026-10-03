@@ -9,9 +9,11 @@ import {
   FileText,
   FolderLock,
   History,
+  Inbox,
   Landmark,
   LayoutDashboard,
   Newspaper,
+  Settings,
   SquarePen,
   UserCog,
   UserRound,
@@ -34,6 +36,7 @@ const entreesMembre: EntreeMenu[] = [
 
 const entreesAdmin: EntreeMenu[] = [
   { href: "/membres/administration/apercu", label: "Vue d’ensemble", icone: ChartColumn, permission: "apercu.voir" },
+  { href: "/membres/administration/adhesions", label: "Demandes d’adhésion", icone: Inbox, permission: "adhesions.valider" },
   { href: "/membres/administration", label: "Gestion des membres", icone: UserCog, permission: "membres.voir" },
   { href: "/membres/administration/cotisations", label: "Adhésions & cotisations", icone: Wallet, permission: "cotisations.gerer" },
   { href: "/membres/administration/actualites", label: "Actualités", icone: SquarePen, permission: "actualites.gerer" },
@@ -41,6 +44,7 @@ const entreesAdmin: EntreeMenu[] = [
   { href: "/membres/administration/documents", label: "Documents internes", icone: FolderLock, permission: "documents.gerer" },
   { href: "/membres/administration/conseil", label: "Conseil d’administration", icone: Landmark, permission: "conseil.gerer" },
   { href: "/membres/administration/journal", label: "Journal des actions", icone: History, permission: "journal.voir" },
+  { href: "/membres/administration/parametres", label: "Paramètres", icone: Settings, permission: "parametres.gerer" },
 ];
 
 /**

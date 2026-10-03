@@ -19,13 +19,14 @@ export const PERMISSIONS = [
   "documents.gerer",
   "conseil.gerer",
   "journal.voir",
+  "parametres.gerer",
 ] as const;
 export type Permission = (typeof PERMISSIONS)[number];
 
 const MATRICE: Record<Role, readonly Permission[]> = {
   ADMIN: PERMISSIONS,
   SECRETARIAT: ["apercu.voir", "membres.voir", "membres.modifier", "adhesions.valider", "export.membres", "documents.gerer"],
-  TRESORIER: ["apercu.voir", "cotisations.gerer", "export.cotisations"],
+  TRESORIER: ["apercu.voir", "cotisations.gerer", "export.cotisations", "parametres.gerer"],
   COMMUNICATION: ["actualites.gerer", "evenements.gerer", "documents.gerer"],
   MEMBRE: [],
 };
@@ -41,7 +42,7 @@ export const LIBELLES_ROLE: Record<Role, string> = {
 export const DESCRIPTIONS_ROLE: Record<Role, string> = {
   ADMIN: "Tous les droits, y compris l'attribution des rôles, la suppression de membres, le conseil et le journal.",
   SECRETARIAT: "Demandes d'adhésion, fiches des membres, documents internes et export de la liste des membres.",
-  TRESORIER: "Adhésions et cotisations, validation des paiements et export des cotisations.",
+  TRESORIER: "Adhésions et cotisations, validation des paiements, export des cotisations et paramètres de paiement.",
   COMMUNICATION: "Actualités, événements et documents internes.",
   MEMBRE: "Consultation : tableau de bord, annuaire, actualités, événements, documents et Mon compte.",
 };
@@ -78,6 +79,7 @@ const REGLES_ADMINISTRATION: [string, Permission][] = [
   ["/membres/administration/conseil", "conseil.gerer"],
   ["/membres/administration/apercu", "apercu.voir"],
   ["/membres/administration/journal", "journal.voir"],
+  ["/membres/administration/parametres", "parametres.gerer"],
 ];
 
 /** Indique si le rôle peut ouvrir ce chemin de l'administration. */
