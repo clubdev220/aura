@@ -20,9 +20,8 @@ export async function SiteHeader() {
   return (
     <header className="sticky top-0 z-50 h-16 border-b border-black/10 bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-full max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="L'AURA — Accueil">
-          <Image src="/logo-aura-embleme.png" alt="" width={40} height={40} className="h-10 w-10" />
-          <span className="font-display text-lg font-bold tracking-wide text-aura-navy lg:hidden xl:inline">L&rsquo;AURA</span>
+        <Link href="/" className="flex shrink-0 items-center" aria-label="L'AURA — Accueil">
+          <Image src="/logo-aura-embleme.png" alt="" width={104} height={104} priority className="h-13 w-13" />
         </Link>
 
         <NavPrincipale links={navLinks} />
