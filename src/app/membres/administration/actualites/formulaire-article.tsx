@@ -78,6 +78,10 @@ export function FormulaireArticle({ article }: { article?: Article }) {
           </select>
         </div>
       </div>
+      <label className="flex items-center gap-2 text-sm text-black/70 sm:col-span-2">
+        <input type="checkbox" name="notifier" value="oui" defaultChecked className="h-4 w-4 accent-aura-navy" />
+        Avertir les membres par courriel à la publication (sauf « Équipe d&rsquo;administration »)
+      </label>
     </FormulaireAction>
   );
 }

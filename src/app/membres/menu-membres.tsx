@@ -12,6 +12,7 @@ import {
   Inbox,
   Landmark,
   LayoutDashboard,
+  Mail,
   Newspaper,
   Settings,
   SquarePen,
@@ -45,6 +46,7 @@ const entreesAdmin: EntreeMenu[] = [
   { href: "/membres/administration/conseil", label: "Conseil d’administration", icone: Landmark, permission: "conseil.gerer" },
   { href: "/membres/administration/journal", label: "Journal des actions", icone: History, permission: "journal.voir" },
   { href: "/membres/administration/parametres", label: "Paramètres", icone: Settings, permission: "parametres.gerer" },
+  { href: "/membres/administration/courriels", label: "Courriels", icone: Mail, permission: "journal.voir" },
 ];
 
 /**

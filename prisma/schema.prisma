@@ -130,6 +130,10 @@ model Membre {
   annuaireTelephone Boolean @default(false)
   annuaireProfil    Boolean @default(false)
   conseilNomPublic  Boolean @default(false)
+  // Annonces par courriel (consentement implicite des membres d'une association, LCAP ; désabonnement en un clic)
+  notifEvenements   Boolean @default(true)
+  notifActualites   Boolean @default(true)
+  notifDocuments    Boolean @default(true)
   inscriptions      InscriptionEvenement[]
 
   rolesCA     RoleCA[]
@@ -169,6 +173,9 @@ model Cotisation {
   valideeParId String?
   valideePar   User?     @relation("CotisationValidee", fields: [valideeParId], references: [id], onDelete: SetNull)
   createdAt    DateTime  @default(now())
+  // Notifications envoyées (pour ne pas les répéter)
+  rappelEnvoyeLe     DateTime?
+  avisRetardEnvoyeLe DateTime?
 
   @@unique([membreId, annee])
   @@index([annee, statut])
@@ -318,7 +325,22 @@ model InscriptionEvenement {
   membreId    String
   membre      Membre    @relation(fields: [membreId], references: [id], onDelete: Cascade)
   createdAt   DateTime  @default(now())
+  rappelEnvoyeLe DateTime?
 
   @@unique([evenementId, membreId])
   @@index([membreId])
+}
+
+// Historique des courriels envoyés (sans contenu) : diagnostic de la messagerie
+model CourrielEnvoye {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  destinataire String
+  sujet        String
+  type         String
+  // ENVOYE, ECHEC ou NON_CONFIGURE (SMTP absent : écrit dans les journaux)
+  statut       String
+  erreur       String?
+
+  @@index([createdAt])
 }

@@ -6,6 +6,7 @@ import { verifierLimite } from "@/lib/rate-limit";
 import { adresseIpClient, delaiEnMinutes } from "@/lib/requete";
 import { hacherMotDePasse, premiereErreur, schemaChoixMotDePasse } from "@/lib/mot-de-passe";
 import { trouverJetonValide } from "@/lib/jetons";
+import { notifierMotDePasseModifie } from "@/lib/notifications";
 
 export type EtatReinitialisation = { erreur?: string; jetonInvalide?: boolean } | undefined;
 
@@ -57,5 +58,7 @@ export async function reinitialiserMotDePasseAction(
     return { erreur: "Ce lien de réinitialisation est invalide, expiré ou déjà utilisé.", jetonInvalide: true };
   }
 
+  const compte = await prisma.user.findUnique({ where: { id: valide.userId }, select: { email: true, membre: { select: { prenom: true } } } });
+  if (compte) notifierMotDePasseModifie(compte.email, compte.membre?.prenom ?? "", true);
   redirect("/connexion?reinitialise=1");
 }

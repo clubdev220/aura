@@ -10,6 +10,7 @@ import { journaliser } from "@/lib/journal";
 import type { EtatFormulaire } from "@/lib/contenu";
 import { analyserDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { notifierPosteConseil } from "@/lib/notifications";
 
 const schemaId = z.string().trim().min(1).max(50);
 
@@ -63,6 +64,7 @@ export async function attribuerPosteAction(_etat: EtatFormulaire, formData: Form
     },
   });
 
+  notifierPosteConseil(membre.id, attribution.data.poste, "attribue");
   await journaliser(session, "conseil.attribue", { type: "membre", id: membre.id, libelle: `${membre.prenom} ${membre.nom}` }, { poste: LIBELLES_POSTE[attribution.data.poste] });
   revaliderConseil();
   redirect("/membres/administration/conseil?message=poste-attribue");
@@ -101,6 +103,7 @@ export async function terminerMandatAction(_etat: EtatFormulaire, formData: Form
     data: { mandatFin: role.mandatDebut > maintenant ? role.mandatDebut : maintenant },
   });
 
+  notifierPosteConseil(role.membreId, role.poste, "termine");
   await journaliser(session, "conseil.termine", { type: "mandat", id: role.id }, { poste: LIBELLES_POSTE[role.poste] });
   revaliderConseil();
   redirect("/membres/administration/conseil?message=poste-termine");

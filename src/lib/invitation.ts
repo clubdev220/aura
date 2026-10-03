@@ -37,7 +37,7 @@ export async function creerInvitation(userId: string, destinataire: { courriel: 
   let envoye = false;
   try {
     const { sujet, texte, html } = courrielInvitation(destinataire.prenom, lien, DUREE_INVITATION_JOURS);
-    envoye = await envoyerCourriel({ a: destinataire.courriel, sujet, texte, html });
+    envoye = await envoyerCourriel({ a: destinataire.courriel, type: "compte.invitation", sujet, texte, html });
   } catch (e) {
     console.error("Invitation : échec de l'envoi du courriel", e);
   }

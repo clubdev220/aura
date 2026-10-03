@@ -13,6 +13,19 @@ import urllib.request
 from http.cookiejar import CookieJar
 
 BASE = os.environ.get("AURA_BASE", "http://localhost:3025")
+
+
+def _smtp_configure():
+    try:
+        return any(l.startswith("SMTP_HOST=") and l.strip() != "SMTP_HOST=" for l in open(".env"))
+    except OSError:
+        return False
+
+
+# Les tests créent des comptes aux adresses fictives (@…aura.test) et déclenchent des notifications :
+# avec un envoi réel configuré, ils enverraient de vrais courriels (y compris aux comptes réels de la base).
+if _smtp_configure() and os.environ.get("AURA_TESTS_SMTP") != "1":
+    raise SystemExit("Envoi réel configuré dans .env (SMTP_HOST) : tests interrompus. Lancez-les sur une base sans SMTP, ou AURA_TESTS_SMTP=1 en connaissance de cause.")
 resultats = []
 
 

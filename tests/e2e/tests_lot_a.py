@@ -51,6 +51,7 @@ try:
         f"{A}/journal": {"ADMIN"},
         f"{A}/adhesions": {"ADMIN", "SECRETARIAT"},
         f"{A}/parametres": {"ADMIN", "TRESORIER"},
+        f"{A}/courriels": {"ADMIN"},
         f"{A}/membres/{ids['MEMBRE']}": {"ADMIN", "SECRETARIAT"},
         f"{A}/zone-inconnue": {"ADMIN"},
     }
@@ -79,7 +80,7 @@ try:
     t.verifier("page du journal : exports affichés avec l'auteur", "Export de la liste des membres" in html and "Test Secretariat" in html)
 
     print("== Menu selon le rôle")
-    attendus = {"ADMIN": 10, "SECRETARIAT": 4, "TRESORIER": 3, "COMMUNICATION": 3, "MEMBRE": 0}
+    attendus = {"ADMIN": 11, "SECRETARIAT": 4, "TRESORIER": 3, "COMMUNICATION": 3, "MEMBRE": 0}
     for r in ROLES:
         _, _, html = t.requete(sessions[r], "/membres/annuaire")
         nav = re.search(r'<nav aria-label="Espace membres".*?</nav>', html, re.S).group(0)

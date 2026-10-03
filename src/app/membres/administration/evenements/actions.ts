@@ -8,6 +8,7 @@ import { journaliser } from "@/lib/journal";
 import { PLAN_NB_ANNEES, type EtatFormulaire } from "@/lib/contenu";
 import { analyserDateHeure } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
+import { notifierAnnonce, notifierEvenementAnnule, notifierEvenementModifie } from "@/lib/notifications";
 
 const schemaEvenement = z
   .object({
@@ -80,6 +81,13 @@ export async function creerEvenementAction(_etat: EtatFormulaire, formData: Form
   });
 
   await journaliser(session, "evenement.cree", { type: "evenement", id: evenement.id, libelle: d.titre });
+  if (formData.get("notifier") === "oui" && d.visibilite !== "ADMIN" && d.dateDebut > new Date()) {
+    notifierAnnonce("evenements", {
+      titre: d.titre,
+      resume: `${d.description.slice(0, 280)}${d.description.length > 280 ? "…" : ""}`,
+      chemin: d.visibilite === "PUBLIC" ? "/evenements" : "/membres/evenements",
+    });
+  }
   revaliderEvenements();
   redirect("/membres/administration/evenements?message=evenement-cree");
 }
@@ -92,7 +100,17 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
   if (!resultat.success) return { erreur: resultat.error.issues[0].message };
   const d = resultat.data;
 
-  const existant = await prisma.evenement.findUnique({ where: { id: id.data }, select: { id: true } });
+  const existant = await prisma.evenement.findUnique({
+    where: { id: id.data },
+    select: {
+      id: true,
+      titre: true,
+      dateDebut: true,
+      dateFin: true,
+      lieu: true,
+      inscriptions: { select: { membre: { select: { prenom: true, user: { select: { email: true } } } } } },
+    },
+  });
   if (!existant) return { erreur: "Événement introuvable." };
 
   await prisma.evenement.update({
@@ -109,6 +127,18 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
   });
 
   await journaliser(session, "evenement.modifie", { type: "evenement", id: existant.id, libelle: d.titre });
+  // Les inscrits sont prévenus si la date, l'heure, le lieu ou le titre change.
+  const change =
+    existant.titre !== d.titre ||
+    existant.dateDebut.getTime() !== d.dateDebut.getTime() ||
+    (existant.dateFin?.getTime() ?? null) !== (d.dateFin?.getTime() ?? null) ||
+    (existant.lieu ?? "") !== (d.lieu ?? "");
+  if (change) {
+    notifierEvenementModifie(
+      { titre: d.titre, dateDebut: d.dateDebut, dateFin: d.dateFin, lieu: d.lieu || null },
+      existant.inscriptions.map((i) => ({ prenom: i.membre.prenom, courriel: i.membre.user.email })),
+    );
+  }
   revaliderEvenements();
   redirect("/membres/administration/evenements?message=evenement-modifie");
 }
@@ -118,10 +148,20 @@ export async function supprimerEvenementAction(_etat: EtatFormulaire, formData: 
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Événement introuvable." };
 
-  const evenement = await prisma.evenement.findUnique({ where: { id: id.data }, select: { id: true, titre: true } });
+  const evenement = await prisma.evenement.findUnique({
+    where: { id: id.data },
+    select: { id: true, titre: true, dateDebut: true, inscriptions: { select: { membre: { select: { prenom: true, user: { select: { email: true } } } } } } },
+  });
   if (!evenement) return { erreur: "Événement introuvable (déjà supprimé ?)." };
   await prisma.evenement.delete({ where: { id: evenement.id } });
   await journaliser(session, "evenement.supprime", { type: "evenement", id: evenement.id, libelle: evenement.titre });
+  if (evenement.dateDebut > new Date()) {
+    notifierEvenementAnnule(
+      evenement.titre,
+      evenement.dateDebut,
+      evenement.inscriptions.map((i) => ({ prenom: i.membre.prenom, courriel: i.membre.user.email })),
+    );
+  }
 
   revaliderEvenements();
   redirect("/membres/administration/evenements?message=evenement-supprime");

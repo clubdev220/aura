@@ -1,4 +1,5 @@
 import nodemailer, { type Transporter } from "nodemailer";
+import { prisma } from "@/lib/prisma";
 
 // Envoi des courriels de L'AURA.
 // Si SMTP n'est pas configuré (SMTP_HOST absent), le courriel est écrit dans les
@@ -10,6 +11,11 @@ export type Courriel = {
   texte: string;
   html: string;
   repondreA?: string;
+  /** Catégorie enregistrée dans l'historique des envois (ex. « cotisation.recu »). */
+  type?: string;
+  pieces?: { nom: string; contenu: Uint8Array; mime: string }[];
+  /** En-têtes supplémentaires (ex. List-Unsubscribe pour les annonces). */
+  entetes?: Record<string, string>;
 };
 
 const EXPEDITEUR_PAR_DEFAUT = "L'AURA <no-reply@localhost>";
@@ -27,7 +33,10 @@ function obtenirTransporteur(): Transporter | null {
 
   const port = Number(process.env.SMTP_PORT ?? 587);
   const utilisateur = process.env.SMTP_USER;
-  const motDePasse = process.env.SMTP_PASSWORD;
+  // SMTP_PASSWORD_B64 (écrit par scripts/configurer-smtp.sh) évite toute déformation des caractères spéciaux.
+  const motDePasse =
+    process.env.SMTP_PASSWORD ??
+    (process.env.SMTP_PASSWORD_B64 ? Buffer.from(process.env.SMTP_PASSWORD_B64, "base64").toString("utf8") : undefined);
 
   transporteur = nodemailer.createTransport({
     host: hote,
@@ -40,6 +49,22 @@ function obtenirTransporteur(): Transporter | null {
 
 export function smtpConfigure() {
   return Boolean(process.env.SMTP_HOST);
+}
+
+/** Boîte qui reçoit les notifications internes (demandes d'adhésion, messages de contact, retards). */
+export function courrielInterne(): string | null {
+  return process.env.COURRIEL_INTERNE || process.env.CONTACT_TO || process.env.ADHESIONS_TO || null;
+}
+
+/** Historique des envois (sans le contenu des messages). Ne doit jamais bloquer l'envoi. */
+async function consigner(destinataire: string, sujet: string, type: string | undefined, statut: string, erreur?: string) {
+  try {
+    await prisma.courrielEnvoye.create({
+      data: { destinataire: destinataire.slice(0, 254), sujet: sujet.slice(0, 250), type: type ?? "autre", statut, erreur: erreur?.slice(0, 500) },
+    });
+  } catch (e) {
+    console.error("Historique des courriels : écriture impossible", e);
+  }
 }
 
 /** Retire les retours à la ligne pour éviter toute injection d'en-têtes. */
@@ -55,6 +80,7 @@ function surUneLigne(valeur: string) {
 export async function envoyerCourriel(courriel: Courriel): Promise<boolean> {
   const de = process.env.SMTP_FROM || EXPEDITEUR_PAR_DEFAUT;
   const sujet = surUneLigne(courriel.sujet);
+  const a = surUneLigne(courriel.a);
   const t = obtenirTransporteur();
 
   if (!t) {
@@ -62,9 +88,10 @@ export async function envoyerCourriel(courriel: Courriel): Promise<boolean> {
       [
         "──────── Courriel (SMTP non configuré : non envoyé) ────────",
         `De : ${de}`,
-        `À : ${surUneLigne(courriel.a)}`,
+        `À : ${a}`,
         courriel.repondreA ? `Répondre à : ${surUneLigne(courriel.repondreA)}` : null,
         `Sujet : ${sujet}`,
+        courriel.pieces?.length ? `Pièces jointes : ${courriel.pieces.map((p) => p.nom).join(", ")}` : null,
         "",
         courriel.texte,
         "────────────────────────────────────────────────────────────",
@@ -72,17 +99,26 @@ export async function envoyerCourriel(courriel: Courriel): Promise<boolean> {
         .filter((l) => l !== null)
         .join("\n"),
     );
+    await consigner(a, sujet, courriel.type, "NON_CONFIGURE");
     return false;
   }
 
-  await t.sendMail({
-    from: de,
-    to: surUneLigne(courriel.a),
-    replyTo: courriel.repondreA ? surUneLigne(courriel.repondreA) : undefined,
-    subject: sujet,
-    text: courriel.texte,
-    html: courriel.html,
-  });
+  try {
+    await t.sendMail({
+      from: de,
+      to: a,
+      replyTo: courriel.repondreA ? surUneLigne(courriel.repondreA) : undefined,
+      subject: sujet,
+      text: courriel.texte,
+      html: courriel.html,
+      attachments: courriel.pieces?.map((p) => ({ filename: p.nom, content: Buffer.from(p.contenu), contentType: p.mime })),
+      headers: courriel.entetes,
+    });
+  } catch (e) {
+    await consigner(a, sujet, courriel.type, "ECHEC", e instanceof Error ? e.message : String(e));
+    throw e;
+  }
+  await consigner(a, sujet, courriel.type, "ENVOYE");
   return true;
 }
 

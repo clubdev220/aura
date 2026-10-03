@@ -6,7 +6,8 @@ import { prisma } from "@/lib/prisma";
 import { verifierLimite } from "@/lib/rate-limit";
 import { adresseIpClient, delaiEnMinutes } from "@/lib/requete";
 import { ageJetonFormulaire } from "@/lib/anti-robot";
-import { courrielMessageContact, envoyerCourriel, smtpConfigure } from "@/lib/email";
+import { courrielInterne, courrielMessageContact, envoyerCourriel, smtpConfigure } from "@/lib/email";
+import { notifierAccuseContact } from "@/lib/notifications";
 
 type Valeurs = { nom: string; courriel: string; sujet: string; message: string };
 export type EtatContact = { erreur?: string; succes?: string; valeurs?: Valeurs } | undefined;
@@ -86,14 +87,14 @@ export async function envoyerMessageContactAction(
 
   // Envoi du courriel après la réponse ; le message est déjà conservé en base.
   after(async () => {
-    const destinataire = process.env.CONTACT_TO;
+    const destinataire = courrielInterne();
     if (!destinataire && smtpConfigure()) {
       console.warn(`Formulaire de contact : CONTACT_TO non défini, message ${enregistrement.id} conservé en base seulement.`);
       return;
     }
     try {
       const { sujet, texte, html } = courrielMessageContact(donnees);
-      const envoye = await envoyerCourriel({ a: destinataire ?? "(CONTACT_TO non défini)", repondreA: donnees.courriel, sujet, texte, html });
+      const envoye = await envoyerCourriel({ a: destinataire ?? "(COURRIEL_INTERNE non défini)", type: "interne.contact", repondreA: donnees.courriel, sujet, texte, html });
       if (envoye) {
         await prisma.messageContact.update({ where: { id: enregistrement.id }, data: { courrielEnvoye: true } });
       }
@@ -102,5 +103,6 @@ export async function envoyerMessageContactAction(
     }
   });
 
+  notifierAccuseContact(donnees.nom, donnees.courriel, donnees.sujet);
   return { succes: MESSAGE_SUCCES };
 }

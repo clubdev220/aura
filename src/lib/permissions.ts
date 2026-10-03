@@ -80,6 +80,7 @@ const REGLES_ADMINISTRATION: [string, Permission][] = [
   ["/membres/administration/apercu", "apercu.voir"],
   ["/membres/administration/journal", "journal.voir"],
   ["/membres/administration/parametres", "parametres.gerer"],
+  ["/membres/administration/courriels", "journal.voir"],
 ];
 
 /** Indique si le rôle peut ouvrir ce chemin de l'administration. */

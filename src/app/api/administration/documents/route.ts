@@ -9,6 +9,7 @@ import { TAILLE_MAX_DOCUMENT, enregistrerFichier, supprimerFichier, validerFichi
 import { prisma } from "@/lib/prisma";
 import { verifierLimite } from "@/lib/rate-limit";
 import { schemaMetaDocument } from "@/lib/schemas";
+import { notifierAnnonce } from "@/lib/notifications";
 
 const MARGE_MULTIPART = 64 * 1024;
 
@@ -93,6 +94,13 @@ export async function POST(request: NextRequest) {
         uploadedById: session.user.id,
       },
     });
+    if (formData.get("notifier") === "oui" && document.visibilite === "MEMBRES") {
+      notifierAnnonce("documents", {
+        titre: document.titre,
+        resume: document.description || "Un nouveau document est disponible dans l'espace membres.",
+        chemin: "/membres/documents",
+      });
+    }
     await journaliser(session, "document.televerse", { type: "document", id: document.id, libelle: document.titre }, { visibilite: document.visibilite });
   } catch (e) {
     await supprimerFichier(nomStocke);

@@ -13,6 +13,7 @@ import {
   schemaChoixMotDePasse,
   verifierMotDePasse,
 } from "@/lib/mot-de-passe";
+import { notifierMotDePasseModifie } from "@/lib/notifications";
 
 export type EtatFormulaire = { erreur?: string; succes?: string } | undefined;
 export type EtatProfil =
@@ -52,7 +53,7 @@ export async function changerMotDePasseAction(
 
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { passwordHash: true, doitChangerMotDePasse: true },
+    select: { passwordHash: true, doitChangerMotDePasse: true, email: true, membre: { select: { prenom: true } } },
   });
   if (!user) redirect("/connexion");
 
@@ -79,6 +80,7 @@ export async function changerMotDePasseAction(
 
   // Toutes les sessions ouvertes avec l'ancien mot de passe (y compris celle-ci) sont invalidées :
   // le membre se reconnecte avec son nouveau mot de passe.
+  notifierMotDePasseModifie(user.email, user.membre?.prenom ?? "", false);
   await signOut({ redirectTo: "/connexion?reinitialise=1&callbackUrl=/membres" });
   return { succes: "Votre mot de passe a été modifié." };
 }
@@ -151,4 +153,19 @@ export async function modifierConfidentialiteAction(_etat: EtatFormulaire, formD
   revalidatePath("/conseil");
   revalidatePath("/membres/compte");
   return { succes: "Vos choix de confidentialité ont été enregistrés." };
+}
+
+export async function modifierPreferencesNotificationAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
+  const userId = await utilisateurConnecte();
+  const { count } = await prisma.membre.updateMany({
+    where: { userId },
+    data: {
+      notifEvenements: formData.get("notifEvenements") === "oui",
+      notifActualites: formData.get("notifActualites") === "oui",
+      notifDocuments: formData.get("notifDocuments") === "oui",
+    },
+  });
+  if (count === 0) return { erreur: "Aucun profil de membre n’est associé à ce compte." };
+  revalidatePath("/membres/compte");
+  return { succes: "Vos préférences de courriel ont été enregistrées." };
 }

@@ -8,6 +8,7 @@ import { MESSAGE_ACCES_REFUSE, sessionAvec, type EtatFormulaire } from "@/lib/au
 import { LIBELLES_STATUT_COTISATION, MODES_PAIEMENT, montantsParCategorie, premierJanvier, prochainNumeroRecu } from "@/lib/cotisations";
 import { analyserDate } from "@/lib/dates";
 import { journaliser } from "@/lib/journal";
+import { notifierAvisCotisation, notifierPaiementValide } from "@/lib/notifications";
 
 const cotisationSchema = z
   .object({
@@ -103,9 +104,13 @@ export async function enregistrerCotisationAction(_etat: EtatFormulaire, formDat
       apres: LIBELLES_STATUT_COTISATION[d.statut],
     },
   );
+  if (payee && nouvellementPayee) {
+    const c = await prisma.cotisation.findUnique({ where: { membreId_annee: { membreId: d.membreId, annee: d.annee } }, select: { id: true } });
+    if (c) notifierPaiementValide(c.id);
+  }
   revalidatePath("/membres/administration/cotisations");
   revalidatePath("/membres");
-  return { succes: payee && nouvellementPayee ? "Paiement validé : le reçu est disponible." : "Cotisation enregistrée." };
+  return { succes: payee && nouvellementPayee ? "Paiement validé : le reçu est disponible et envoyé au membre." : "Cotisation enregistrée." };
 }
 
 export async function genererCotisationsAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
@@ -136,8 +141,10 @@ export async function genererCotisationsAction(_etat: EtatFormulaire, formData: 
     skipDuplicates: true,
   });
 
+  const creees = await prisma.cotisation.findMany({ where: { annee, membreId: { in: membres.map((m) => m.id) }, statut: "EN_ATTENTE" }, select: { id: true } });
+  notifierAvisCotisation(creees.map((c) => c.id));
   await journaliser(session, "cotisation.generees", { type: "annee", libelle: String(annee) }, { annee, cotisations: count });
   revalidatePath("/membres/administration/cotisations");
   revalidatePath("/membres");
-  return { succes: `${count} cotisation(s) ${annee} créée(s) « En attente » aux montants de chaque catégorie.` };
+  return { succes: `${count} cotisation(s) ${annee} créée(s) « En attente » ; un avis de cotisation est envoyé à chaque membre.` };
 }

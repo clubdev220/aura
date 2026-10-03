@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { sessionMembre, visibilitesAutorisees } from "@/lib/autorisation";
 import { prisma } from "@/lib/prisma";
+import { notifierInscriptionEvenement } from "@/lib/notifications";
 
 export type EtatParticipation = { erreur?: string; inscrit?: boolean } | undefined;
 
@@ -40,5 +41,6 @@ export async function basculerParticipationAction(_etat: EtatParticipation, form
   revalidatePath("/membres");
   revalidatePath(`/membres/administration/evenements/${evenement.id}`);
   revalidatePath("/membres/administration/evenements");
+  if (!existante) notifierInscriptionEvenement(membre.id, evenement.id);
   return { inscrit: !existante };
 }

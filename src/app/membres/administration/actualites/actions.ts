@@ -7,6 +7,7 @@ import { exigerPermission } from "@/lib/autorisation";
 import { journaliser } from "@/lib/journal";
 import { slugifier, type EtatFormulaire } from "@/lib/contenu";
 import { prisma } from "@/lib/prisma";
+import { notifierAnnonce } from "@/lib/notifications";
 
 const schemaArticle = z.object({
   titre: z.string().trim().min(3, "Le titre doit contenir au moins 3 caractères.").max(200, "Titre trop long (200 caractères max)."),
@@ -81,6 +82,9 @@ export async function creerArticleAction(_etat: EtatFormulaire, formData: FormDa
     },
   });
 
+  if (formData.get("notifier") === "oui" && d.statut === "PUBLIE" && d.visibilite !== "ADMIN") {
+    notifierAnnonce("actualites", { titre: d.titre, resume: d.resume || `${d.contenu.slice(0, 280)}${d.contenu.length > 280 ? "…" : ""}`, chemin: `/actualites/${article.slug ?? article.id}` });
+  }
   await journaliser(session, "article.cree", { type: "article", id: article.id, libelle: article.titre }, { statut: d.statut, visibilite: d.visibilite });
   revaliderActualites(article.slug);
   redirect("/membres/administration/actualites?message=article-cree");
@@ -117,6 +121,9 @@ export async function modifierArticleAction(_etat: EtatFormulaire, formData: For
     },
   });
 
+  if (formData.get("notifier") === "oui" && existant.statut === "BROUILLON" && d.statut === "PUBLIE" && d.visibilite !== "ADMIN") {
+    notifierAnnonce("actualites", { titre: d.titre, resume: d.resume || `${d.contenu.slice(0, 280)}${d.contenu.length > 280 ? "…" : ""}`, chemin: `/actualites/${slug}` });
+  }
   await journaliser(session, "article.modifie", { type: "article", id: existant.id, libelle: d.titre }, { statut: d.statut, visibilite: d.visibilite });
   revaliderActualites(existant.slug);
   if (slug !== existant.slug) revaliderActualites(slug);

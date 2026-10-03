@@ -8,6 +8,7 @@ import { prisma } from "@/lib/prisma";
 import { MESSAGE_ACCES_REFUSE, sessionAvec, type EtatFormulaire } from "@/lib/autorisation";
 import { estDernierAdministrateurActif, MESSAGE_COMPTE_EQUIPE, MESSAGE_DERNIER_ADMIN, peutGererCompte } from "@/lib/garde-fous";
 import { journaliser } from "@/lib/journal";
+import { notifierStatutModifie } from "@/lib/notifications";
 
 const creerMembreSchema = z.object({
   email: z
@@ -101,7 +102,7 @@ export async function changerStatutMembreAction(
 
   const membre = await prisma.membre.findUnique({
     where: { id: resultat.data.membreId },
-    select: { userId: true, prenom: true, nom: true, statut: true, user: { select: { role: true } } },
+    select: { userId: true, prenom: true, nom: true, statut: true, user: { select: { role: true, email: true } } },
   });
   if (!membre) return { erreur: "Membre introuvable." };
   if (!peutGererCompte(session, membre.user.role)) return { erreur: MESSAGE_COMPTE_EQUIPE };
@@ -119,6 +120,7 @@ export async function changerStatutMembreAction(
     { type: "membre", id: resultat.data.membreId, libelle: `${membre.prenom} ${membre.nom}` },
     { avant: membre.statut, apres: resultat.data.statut },
   );
+  if (resultat.data.statut !== membre.statut) notifierStatutModifie(membre.user.email, membre.prenom, resultat.data.statut);
   revalidatePath("/membres/administration");
   revalidatePath("/membres/annuaire");
   return undefined;

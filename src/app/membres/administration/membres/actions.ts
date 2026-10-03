@@ -13,6 +13,7 @@ import { estDernierAdministrateurActif, MESSAGE_COMPTE_EQUIPE, MESSAGE_DERNIER_A
 import { journaliser } from "@/lib/journal";
 import { aPermission, ROLES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
+import { notifierCourrielModifie, notifierRoleModifie, notifierStatutModifie } from "@/lib/notifications";
 
 const schemaId = z.string().trim().min(1).max(50);
 
@@ -114,6 +115,11 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
     d.categorie !== membre.categorie ? "catégorie" : null,
   ].filter(Boolean);
   if (champs.length > 0) await journaliser(session, "membre.modifie", cible, { champs: champs.join(", ") });
+
+  // Notifications au membre (sécurité de son compte et statut de son adhésion).
+  if (d.email !== membre.user.email) notifierCourrielModifie(membre.user.email, d.email, d.prenom);
+  if (nouveauRole !== membre.user.role) notifierRoleModifie(d.email, d.prenom, nouveauRole);
+  if (d.statut !== membre.statut) notifierStatutModifie(d.email, d.prenom, d.statut);
 
   revaliderMembres(membre.id);
   redirect("/membres/administration?message=membre-modifie");

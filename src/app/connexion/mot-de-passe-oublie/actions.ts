@@ -73,7 +73,7 @@ export async function demanderReinitialisationAction(
     const { sujet, texte, html } = courrielReinitialisation(url, DUREE_VALIDITE_MINUTES);
     // Envoi après la réponse : le temps de réponse ne révèle pas si le compte existe.
     after(() =>
-      envoyerCourriel({ a: user.email, sujet, texte, html }).catch((e) =>
+      envoyerCourriel({ a: user.email, type: "compte.reinitialisation", sujet, texte, html }).catch((e) =>
         console.error("Échec de l'envoi du courriel de réinitialisation :", e),
       ),
     );

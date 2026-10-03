@@ -13,6 +13,7 @@ import { creerInvitation } from "@/lib/invitation";
 import { journaliser } from "@/lib/journal";
 import { hacherMotDePasse } from "@/lib/mot-de-passe";
 import { prisma } from "@/lib/prisma";
+import { notifierAvisCotisation } from "@/lib/notifications";
 
 /** Résultat d'une décision ; `lien` n'est transmis qu'une fois, à l'écran de l'administrateur. */
 export type EtatDecision = { erreur?: string; succes?: string; lien?: string; envoye?: boolean } | undefined;
@@ -90,6 +91,8 @@ export async function accepterDemandeAction(_etat: EtatDecision, formData: FormD
   }
 
   const { lien, envoye } = await creerInvitation(user.id, { courriel: demande.courriel, prenom: demande.prenom });
+  const cotisation = await prisma.cotisation.findFirst({ where: { membreId: user.membre!.id, annee }, select: { id: true } });
+  if (cotisation) notifierAvisCotisation([cotisation.id]);
   await journaliser(
     session,
     "adhesion.acceptee",
@@ -127,7 +130,7 @@ export async function refuserDemandeAction(_etat: EtatDecision, formData: FormDa
   let envoye = false;
   if (informer) {
     try {
-      envoye = await envoyerCourriel({ a: demande.courriel, ...courrielAdhesionRefusee(demande.prenom, motif) });
+      envoye = await envoyerCourriel({ a: demande.courriel, type: "adhesion.refus", ...courrielAdhesionRefusee(demande.prenom, motif) });
     } catch (e) {
       console.error(`Demande ${id} : échec du courriel de refus`, e);
     }

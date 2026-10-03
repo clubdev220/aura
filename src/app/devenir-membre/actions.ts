@@ -4,7 +4,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { CATEGORIES_COTISATION, VERSION_CHARTE, VERSION_CONVENTION } from "@/lib/adhesion";
 import { ageJetonFormulaire } from "@/lib/anti-robot";
-import { courrielAccuseAdhesion, courrielNouvelleDemande, envoyerCourriel } from "@/lib/email";
+import { courrielAccuseAdhesion, courrielInterne, courrielNouvelleDemande, envoyerCourriel } from "@/lib/email";
 import { lireParametre } from "@/lib/parametres";
 import { prisma } from "@/lib/prisma";
 import { verifierLimite } from "@/lib/rate-limit";
@@ -134,14 +134,14 @@ export async function demanderAdhesionAction(_etat: EtatAdhesion, formData: Form
   after(async () => {
     try {
       const accuse = courrielAccuseAdhesion(d.prenom, CATEGORIES_COTISATION[d.categorie].libelle, instructions);
-      await envoyerCourriel({ a: d.courriel, ...accuse });
-      const destinataire = process.env.ADHESIONS_TO || process.env.CONTACT_TO;
+      await envoyerCourriel({ a: d.courriel, type: "adhesion.accuse", ...accuse, repondreA: courrielInterne() ?? undefined });
+      const destinataire = courrielInterne();
       const notification = courrielNouvelleDemande({
         nom: `${d.prenom} ${d.nom}`,
         categorie: CATEGORIES_COTISATION[d.categorie].libelle,
         url: `${process.env.AUTH_URL ? new URL(process.env.AUTH_URL).origin : ""}/membres/administration/adhesions/${demande.id}`,
       });
-      await envoyerCourriel({ a: destinataire ?? "(ADHESIONS_TO non défini)", ...notification });
+      await envoyerCourriel({ a: destinataire ?? "(COURRIEL_INTERNE non défini)", type: "interne.adhesion", repondreA: d.courriel, ...notification });
     } catch (e) {
       console.error(`Demande d'adhésion ${demande.id} : échec de l'envoi des courriels`, e);
     }

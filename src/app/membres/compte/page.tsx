@@ -6,6 +6,7 @@ import { FormulaireMotDePasse } from "./formulaire-mot-de-passe";
 import { FormulaireProfil } from "./formulaire-profil";
 import { FormulaireConfidentialite } from "./formulaire-confidentialite";
 import { filtreMandatActif } from "@/lib/conseil";
+import { FormulaireNotifications } from "./formulaire-notifications";
 
 export const metadata: Metadata = { title: "Mon compte" };
 
@@ -26,6 +27,9 @@ export default async function ComptePage() {
           annuaireTelephone: true,
           annuaireProfil: true,
           conseilNomPublic: true,
+          notifEvenements: true,
+          notifActualites: true,
+          notifDocuments: true,
           rolesCA: { where: filtreMandatActif(new Date()), select: { id: true } },
         },
       },
@@ -67,6 +71,17 @@ export default async function ComptePage() {
           </p>
           <div className="mt-5">
             <FormulaireConfidentialite choix={user.membre} estDirigeant={user.membre.rolesCA.length > 0} />
+          </div>
+        </section>
+      )}
+
+      {user.membre && (
+        <section aria-labelledby="titre-courriels" className="mt-12 border-t-2 border-aura-navy pt-6">
+          <h2 id="titre-courriels" className="text-lg font-semibold text-aura-navy">
+            Courriels de L&rsquo;AURA
+          </h2>
+          <div className="mt-5">
+            <FormulaireNotifications preferences={user.membre} />
           </div>
         </section>
       )}
