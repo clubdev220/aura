@@ -1,0 +1,62 @@
+import { redirect } from "next/navigation";
+import { EtatVide, Pastille } from "@/components/admin/ui";
+import { CarteEvenement } from "@/components/contenu/carte-evenement";
+import { sessionMembre, visibilitesAutorisees } from "@/lib/autorisation";
+import { prisma } from "@/lib/prisma";
+
+export default async function EvenementsMembresPage() {
+  const session = await sessionMembre();
+  if (!session) redirect("/connexion?callbackUrl=/membres/evenements");
+
+  const maintenant = new Date();
+  const visibilites = visibilitesAutorisees(session);
+  const [aVenir, passes] = await Promise.all([
+    prisma.evenement.findMany({
+      where: { visibilite: { in: visibilites }, OR: [{ dateFin: { gte: maintenant } }, { dateFin: null, dateDebut: { gte: maintenant } }] },
+      orderBy: { dateDebut: "asc" },
+    }),
+    prisma.evenement.findMany({
+      where: { visibilite: { in: visibilites }, OR: [{ dateFin: { lt: maintenant } }, { dateFin: null, dateDebut: { lt: maintenant } }] },
+      orderBy: { dateDebut: "desc" },
+      take: 10,
+    }),
+  ]);
+
+  return (
+    <div>
+      <h1 className="text-2xl font-bold text-aura-navy">Événements</h1>
+      <p className="mt-1 text-sm text-black/60">Tous les événements, y compris ceux réservés aux membres.</p>
+
+      <h2 className="mt-8 font-semibold text-aura-navy">À venir</h2>
+      {aVenir.length === 0 ? (
+        <EtatVide titre="Aucun événement à venir." />
+      ) : (
+        <div className="mt-6">
+          {aVenir.map((e) => (
+            <div key={e.id}>
+              {e.visibilite !== "PUBLIC" && (
+                <div className="mb-2">
+                  <Pastille couleur={e.visibilite === "ADMIN" ? "rouge" : "vert"}>
+                    {e.visibilite === "ADMIN" ? "Administrateurs" : "Réservé aux membres"}
+                  </Pastille>
+                </div>
+              )}
+              <CarteEvenement evenement={e} />
+            </div>
+          ))}
+        </div>
+      )}
+
+      {passes.length > 0 && (
+        <>
+          <h2 className="mt-12 font-semibold text-aura-navy">Récemment passés</h2>
+          <div className="mt-6">
+            {passes.map((e) => (
+              <CarteEvenement key={e.id} evenement={e} passe compacte />
+            ))}
+          </div>
+        </>
+      )}
+    </div>
+  );
+}

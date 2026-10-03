@@ -37,6 +37,24 @@ export default async function MembresLayout({ children }: LayoutProps<"/membres"
             Annuaire des membres
           </Link>
           <Link
+            href="/membres/actualites"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+          >
+            Actualités
+          </Link>
+          <Link
+            href="/membres/evenements"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+          >
+            Événements
+          </Link>
+          <Link
+            href="/membres/documents"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+          >
+            Documents
+          </Link>
+          <Link
             href="/membres/compte"
             className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
           >
@@ -48,6 +66,12 @@ export default async function MembresLayout({ children }: LayoutProps<"/membres"
                 Administration
               </div>
               <Link
+                href="/membres/administration/apercu"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+              >
+                Vue d&rsquo;ensemble
+              </Link>
+              <Link
                 href="/membres/administration"
                 className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
               >
@@ -58,6 +82,30 @@ export default async function MembresLayout({ children }: LayoutProps<"/membres"
                 className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
               >
                 Adhésions & cotisations
+              </Link>
+              <Link
+                href="/membres/administration/actualites"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+              >
+                Actualités
+              </Link>
+              <Link
+                href="/membres/administration/evenements"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+              >
+                Événements
+              </Link>
+              <Link
+                href="/membres/administration/documents"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+              >
+                Documents internes
+              </Link>
+              <Link
+                href="/membres/administration/conseil"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+              >
+                Conseil d&rsquo;administration
               </Link>
             </>
           )}

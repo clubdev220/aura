@@ -45,6 +45,11 @@ enum Visibilite {
   ADMIN
 }
 
+enum StatutPublication {
+  BROUILLON
+  PUBLIE
+}
+
 model User {
   id           String   @id @default(cuid())
   email        String   @unique
@@ -88,6 +93,8 @@ model RoleCA {
   poste         PosteCA
   mandatDebut   DateTime  @default(now())
   mandatFin     DateTime?
+
+  @@index([membreId])
 }
 
 model Cotisation {
@@ -112,6 +119,9 @@ model Evenement {
   anneePlan   Int?
   visibilite  Visibilite @default(PUBLIC)
   createdAt   DateTime @default(now())
+
+  // Étape 4
+  updatedAt DateTime @default(now()) @updatedAt
 }
 
 model Article {
@@ -122,6 +132,13 @@ model Article {
   authorId    String
   author      User       @relation(fields: [authorId], references: [id])
   publishedAt DateTime   @default(now())
+
+  // Étape 4 : adresse lisible, résumé et brouillon/publié
+  slug      String?           @unique
+  resume    String?
+  statut    StatutPublication @default(PUBLIE)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @default(now()) @updatedAt
 }
 
 model Document {
@@ -133,6 +150,12 @@ model Document {
   uploadedById String
   uploadedBy   User       @relation(fields: [uploadedById], references: [id])
   createdAt    DateTime   @default(now())
+
+  // Étape 4 : métadonnées du fichier téléversé (cheminFichier = nom régénéré, sans dossier)
+  nomOriginal String?
+  typeMime    String?
+  taille      Int?
+  description String?
 }
 
 // Étape 3 — jeton de réinitialisation du mot de passe (stocké haché, usage unique)

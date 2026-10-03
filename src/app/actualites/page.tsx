@@ -1,9 +1,13 @@
+import Link from "next/link";
+import { connection } from "next/server";
 import { WeavePattern } from "@/components/weave-pattern";
+import { formaterDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
 export default async function ActualitesPage() {
+  await connection();
   const articles = await prisma.article.findMany({
-    where: { visibilite: "PUBLIC" },
+    where: { visibilite: "PUBLIC", statut: "PUBLIE" },
     orderBy: { publishedAt: "desc" },
   });
 
@@ -28,19 +32,25 @@ export default async function ActualitesPage() {
           </div>
         ) : (
           <div>
-            {articles.map((article) => (
-              <article key={article.id} className="border-t border-black/10 py-10 first:border-0 first:pt-0">
-                <p className="text-xs font-semibold uppercase tracking-wide text-black/60">
-                  {article.publishedAt.toLocaleDateString("fr-CA", {
-                    year: "numeric",
-                    month: "long",
-                    day: "numeric",
-                  })}
-                </p>
-                <h2 className="font-display mt-2 text-2xl font-bold text-aura-navy">{article.titre}</h2>
-                <p className="mt-3 whitespace-pre-line text-black/60">{article.contenu}</p>
-              </article>
-            ))}
+            {articles.map((article) => {
+              const href = `/actualites/${article.slug ?? article.id}`;
+              const extrait =
+                article.resume ?? (article.contenu.length > 280 ? `${article.contenu.slice(0, 280).trimEnd()}…` : article.contenu);
+              return (
+                <article key={article.id} className="border-t border-black/10 py-10 first:border-0 first:pt-0">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-black/60">{formaterDate(article.publishedAt)}</p>
+                  <h2 className="font-display mt-2 text-2xl font-bold text-aura-navy">
+                    <Link href={href} className="hover:text-aura-red">
+                      {article.titre}
+                    </Link>
+                  </h2>
+                  <p className="mt-3 whitespace-pre-line text-black/60">{extrait}</p>
+                  <Link href={href} className="mt-4 inline-block text-sm font-semibold text-aura-navy underline underline-offset-4 hover:text-aura-red">
+                    Lire la suite<span className="sr-only"> : {article.titre}</span>
+                  </Link>
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

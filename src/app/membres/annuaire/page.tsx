@@ -1,8 +1,10 @@
+import { filtreMandatActif } from "@/lib/conseil";
+import { LIBELLES_POSTE } from "@/lib/contenu";
 import { prisma } from "@/lib/prisma";
 
 export default async function AnnuairePage() {
   const membres = await prisma.membre.findMany({
-    include: { rolesCA: true },
+    include: { rolesCA: { where: filtreMandatActif(new Date()) } },
     orderBy: [{ categorie: "asc" }, { nom: "asc" }],
   });
 
@@ -28,7 +30,7 @@ export default async function AnnuairePage() {
                 </td>
                 <td className="px-4 py-3">{m.categorie === "FONDATEUR" ? "Fondateur" : "Actif"}</td>
                 <td className="px-4 py-3">{m.statut === "ACTIF" ? "Actif" : "Inactif"}</td>
-                <td className="px-4 py-3">{m.rolesCA.map((r) => r.poste).join(", ") || "—"}</td>
+                <td className="px-4 py-3">{m.rolesCA.map((r) => LIBELLES_POSTE[r.poste]).join(", ") || "—"}</td>
               </tr>
             ))}
           </tbody>
