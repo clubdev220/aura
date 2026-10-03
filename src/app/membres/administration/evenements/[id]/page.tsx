@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { AccesRefuse, LienRetour } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { prisma } from "@/lib/prisma";
 import { supprimerEvenementAction } from "../actions";
 import { FormulaireEvenement } from "../formulaire-evenement";
 
 export default async function ModifierEvenementPage({ params }: PageProps<"/membres/administration/evenements/[id]">) {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("evenements.gerer"))) return <AccesRefuse />;
   const { id } = await params;
   const evenement = await prisma.evenement.findUnique({ where: { id } });
   if (!evenement) notFound();

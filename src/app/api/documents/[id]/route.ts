@@ -2,6 +2,7 @@
 // Le fichier est retrouvé par l'identifiant en base, jamais par un chemin fourni par le client.
 
 import { sessionMembre } from "@/lib/autorisation";
+import { estEquipe } from "@/lib/permissions";
 import { TYPES_AUTORISES, extensionDe, lireFichier, nomTelechargement } from "@/lib/documents";
 import { prisma } from "@/lib/prisma";
 
@@ -24,7 +25,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/documents/[i
 
   const document = await prisma.document.findUnique({ where: { id } });
   if (!document) return refus(404, "Document introuvable.");
-  if (document.visibilite === "ADMIN" && session.user.role !== "ADMIN") return refus(404, "Document introuvable.");
+  if (document.visibilite === "ADMIN" && !estEquipe(session.user.role)) return refus(404, "Document introuvable.");
 
   const extension = extensionDe(document.cheminFichier);
   const type = TYPES_AUTORISES[extension];

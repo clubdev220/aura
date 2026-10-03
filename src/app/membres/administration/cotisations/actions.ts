@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { MESSAGE_ACCES_ADMIN, sessionAdmin, type EtatFormulaire } from "@/lib/autorisation";
+import { MESSAGE_ACCES_REFUSE, sessionAvec, type EtatFormulaire } from "@/lib/autorisation";
+import { journaliser } from "@/lib/journal";
 
 const cotisationSchema = z.object({
   membreId: z.string().min(1, "Membre requis.").max(64),
@@ -24,7 +25,8 @@ export async function enregistrerCotisationAction(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  if (!(await sessionAdmin())) return { erreur: MESSAGE_ACCES_ADMIN };
+  const session = await sessionAvec("cotisations.gerer");
+  if (!session) return { erreur: MESSAGE_ACCES_REFUSE };
 
   const resultat = cotisationSchema.safeParse({
     membreId: formData.get("membreId") ?? "",
@@ -37,7 +39,7 @@ export async function enregistrerCotisationAction(
   }
   const { membreId, annee, montant, statut } = resultat.data;
 
-  const membre = await prisma.membre.findUnique({ where: { id: membreId }, select: { id: true } });
+  const membre = await prisma.membre.findUnique({ where: { id: membreId }, select: { id: true, prenom: true, nom: true } });
   if (!membre) return { erreur: "Membre introuvable." };
 
   const existante = await prisma.cotisation.findUnique({
@@ -59,6 +61,12 @@ export async function enregistrerCotisationAction(
     update: { montant, statut, datePaiement },
   });
 
+  await journaliser(
+    session,
+    "cotisation.enregistree",
+    { type: "membre", id: membre.id, libelle: `${membre.prenom} ${membre.nom}` },
+    { annee, montant, avant: existante?.statut ?? "aucune", apres: statut },
+  );
   revalidatePath("/membres/administration/cotisations");
   revalidatePath("/membres");
   return { succes: "Cotisation enregistrée." };

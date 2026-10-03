@@ -1,9 +1,9 @@
 import { AccesRefuse, LienRetour } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { FormulaireEvenement } from "../formulaire-evenement";
 
 export default async function NouvelEvenementPage() {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("evenements.gerer"))) return <AccesRefuse />;
   return (
     <div>
       <LienRetour href="/membres/administration/evenements" libelle="Tous les événements" />

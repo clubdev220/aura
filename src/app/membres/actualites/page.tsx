@@ -29,7 +29,7 @@ export default async function ActualitesMembresPage() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-semibold uppercase tracking-wide text-black/60">{formaterDate(a.publishedAt)}</span>
                 {a.visibilite === "MEMBRES" && <Pastille couleur="vert">Membres</Pastille>}
-                {a.visibilite === "ADMIN" && <Pastille couleur="rouge">Administrateurs</Pastille>}
+                {a.visibilite === "ADMIN" && <Pastille couleur="rouge">Équipe</Pastille>}
               </div>
               <Link href={`/actualites/${a.slug ?? a.id}`} className="font-display mt-1 block text-lg font-bold text-aura-navy hover:text-aura-red">
                 {a.titre}

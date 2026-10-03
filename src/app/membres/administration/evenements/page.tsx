@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { AccesRefuse, EnTeteAdmin, EtatVide, MessageFlash, Pastille } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { LIBELLES_VISIBILITE } from "@/lib/contenu";
 import { formaterDateHeure } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminEvenementsPage({ searchParams }: PageProps<"/membres/administration/evenements">) {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("evenements.gerer"))) return <AccesRefuse />;
   const { message } = await searchParams;
 
   const evenements = await prisma.evenement.findMany({ orderBy: { dateDebut: "desc" } });

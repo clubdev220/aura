@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { CorpsTexte } from "@/components/contenu/corps-texte";
 import { sessionMembre } from "@/lib/autorisation";
+import { aPermission, estEquipe } from "@/lib/permissions";
 import { formaterDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
@@ -18,10 +19,10 @@ const chargerArticle = cache(async (slug: string) => {
   if (!article) return { article: null, acces: "introuvable" as Acces, estAdmin: false };
 
   const session = await sessionMembre();
-  const estAdmin = session?.user.role === "ADMIN";
+  const estAdmin = aPermission(session?.user.role, "actualites.gerer");
   let acces: Acces = "ok";
   if (article.statut === "BROUILLON" && !estAdmin) acces = "introuvable";
-  else if (article.visibilite === "ADMIN" && !estAdmin) acces = "introuvable";
+  else if (article.visibilite === "ADMIN" && !estEquipe(session?.user.role)) acces = "introuvable";
   else if (article.visibilite === "MEMBRES" && !session) acces = "connexion-requise";
   return { article, acces, estAdmin };
 });

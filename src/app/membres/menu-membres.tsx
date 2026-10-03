@@ -8,6 +8,7 @@ import {
   ChartColumn,
   FileText,
   FolderLock,
+  History,
   Landmark,
   LayoutDashboard,
   Newspaper,
@@ -18,8 +19,9 @@ import {
   Wallet,
   type LucideIcon,
 } from "lucide-react";
+import { aPermission, LIBELLES_ROLE, type Permission, type Role } from "@/lib/permissions";
 
-type EntreeMenu = { href: string; label: string; icone: LucideIcon };
+type EntreeMenu = { href: string; label: string; icone: LucideIcon; permission?: Permission };
 
 const entreesMembre: EntreeMenu[] = [
   { href: "/membres", label: "Tableau de bord", icone: LayoutDashboard },
@@ -31,13 +33,14 @@ const entreesMembre: EntreeMenu[] = [
 ];
 
 const entreesAdmin: EntreeMenu[] = [
-  { href: "/membres/administration/apercu", label: "Vue d’ensemble", icone: ChartColumn },
-  { href: "/membres/administration", label: "Gestion des membres", icone: UserCog },
-  { href: "/membres/administration/cotisations", label: "Adhésions & cotisations", icone: Wallet },
-  { href: "/membres/administration/actualites", label: "Actualités", icone: SquarePen },
-  { href: "/membres/administration/evenements", label: "Événements", icone: CalendarPlus },
-  { href: "/membres/administration/documents", label: "Documents internes", icone: FolderLock },
-  { href: "/membres/administration/conseil", label: "Conseil d’administration", icone: Landmark },
+  { href: "/membres/administration/apercu", label: "Vue d’ensemble", icone: ChartColumn, permission: "apercu.voir" },
+  { href: "/membres/administration", label: "Gestion des membres", icone: UserCog, permission: "membres.voir" },
+  { href: "/membres/administration/cotisations", label: "Adhésions & cotisations", icone: Wallet, permission: "cotisations.gerer" },
+  { href: "/membres/administration/actualites", label: "Actualités", icone: SquarePen, permission: "actualites.gerer" },
+  { href: "/membres/administration/evenements", label: "Événements", icone: CalendarPlus, permission: "evenements.gerer" },
+  { href: "/membres/administration/documents", label: "Documents internes", icone: FolderLock, permission: "documents.gerer" },
+  { href: "/membres/administration/conseil", label: "Conseil d’administration", icone: Landmark, permission: "conseil.gerer" },
+  { href: "/membres/administration/journal", label: "Journal des actions", icone: History, permission: "journal.voir" },
 ];
 
 /**
@@ -66,10 +69,11 @@ function Lien({ entree, actif }: { entree: EntreeMenu; actif: boolean }) {
   );
 }
 
-export function MenuMembres({ isAdmin }: { isAdmin: boolean }) {
+export function MenuMembres({ role }: { role: Role }) {
   const pathname = usePathname() ?? "";
-  const toutes = isAdmin ? [...entreesMembre, ...entreesAdmin] : entreesMembre;
-  const active = entreeActive(pathname, toutes);
+  // Le menu n'affiche que les zones d'administration permises ; l'accès reste contrôlé côté serveur.
+  const admin = entreesAdmin.filter((e) => !e.permission || aPermission(role, e.permission));
+  const active = entreeActive(pathname, [...entreesMembre, ...admin]);
 
   return (
     <nav
@@ -79,14 +83,14 @@ export function MenuMembres({ isAdmin }: { isAdmin: boolean }) {
       {entreesMembre.map((e) => (
         <Lien key={e.href} entree={e} actif={e.href === active} />
       ))}
-      {isAdmin && (
+      {admin.length > 0 && (
         <>
           <div className="hidden px-3 pb-1 pt-5 text-xs font-semibold uppercase tracking-wide text-aura-gold md:block">
-            Administration
+            Administration · {LIBELLES_ROLE[role]}
           </div>
           {/* Sur mobile, simple séparateur vertical entre les deux groupes */}
           <span aria-hidden className="my-2 w-px shrink-0 bg-white/20 md:hidden" />
-          {entreesAdmin.map((e) => (
+          {admin.map((e) => (
             <Lien key={e.href} entree={e} actif={e.href === active} />
           ))}
         </>

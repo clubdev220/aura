@@ -3,7 +3,9 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { exigerAdmin } from "@/lib/autorisation";
+import { exigerPermission } from "@/lib/autorisation";
+import { LIBELLES_POSTE } from "@/lib/contenu";
+import { journaliser } from "@/lib/journal";
 import type { EtatFormulaire } from "@/lib/contenu";
 import { analyserDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
@@ -42,13 +44,13 @@ function revaliderConseil() {
 }
 
 export async function attribuerPosteAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("conseil.gerer");
   const attribution = schemaAttribution.safeParse({ membreId: formData.get("membreId"), poste: formData.get("poste") });
   if (!attribution.success) return { erreur: attribution.error.issues[0].message };
   const dates = lireDates(formData);
   if (!dates.success) return { erreur: dates.error.issues[0].message };
 
-  const membre = await prisma.membre.findUnique({ where: { id: attribution.data.membreId }, select: { id: true } });
+  const membre = await prisma.membre.findUnique({ where: { id: attribution.data.membreId }, select: { id: true, prenom: true, nom: true } });
   if (!membre) return { erreur: "Membre introuvable." };
 
   await prisma.roleCA.create({
@@ -60,12 +62,13 @@ export async function attribuerPosteAction(_etat: EtatFormulaire, formData: Form
     },
   });
 
+  await journaliser(session, "conseil.attribue", { type: "membre", id: membre.id, libelle: `${membre.prenom} ${membre.nom}` }, { poste: LIBELLES_POSTE[attribution.data.poste] });
   revaliderConseil();
   redirect("/membres/administration/conseil?message=poste-attribue");
 }
 
 export async function modifierMandatAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("conseil.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Mandat introuvable." };
   const dates = lireDates(formData);
@@ -77,12 +80,13 @@ export async function modifierMandatAction(_etat: EtatFormulaire, formData: Form
   });
   if (count === 0) return { erreur: "Mandat introuvable." };
 
+  await journaliser(session, "conseil.modifie", { type: "mandat", id: id.data });
   revaliderConseil();
   redirect("/membres/administration/conseil?message=poste-modifie");
 }
 
 export async function terminerMandatAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("conseil.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Mandat introuvable." };
 
@@ -96,17 +100,19 @@ export async function terminerMandatAction(_etat: EtatFormulaire, formData: Form
     data: { mandatFin: role.mandatDebut > maintenant ? role.mandatDebut : maintenant },
   });
 
+  await journaliser(session, "conseil.termine", { type: "mandat", id: role.id }, { poste: LIBELLES_POSTE[role.poste] });
   revaliderConseil();
   redirect("/membres/administration/conseil?message=poste-termine");
 }
 
 export async function retirerPosteAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("conseil.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Mandat introuvable." };
 
   const { count } = await prisma.roleCA.deleteMany({ where: { id: id.data } });
   if (count === 0) return { erreur: "Mandat introuvable (déjà retiré ?)." };
+  await journaliser(session, "conseil.retire", { type: "mandat", id: id.data });
 
   revaliderConseil();
   redirect("/membres/administration/conseil?message=poste-supprime");

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { AccesRefuse, EnTeteAdmin } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
+import { aPermission } from "@/lib/permissions";
 import { anneeCourante } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
@@ -15,7 +16,9 @@ function Indicateur({ libelle, valeur, detail, accent }: { libelle: string; vale
 }
 
 export default async function ApercuAdminPage() {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  const session = await sessionAvec("apercu.voir");
+  if (!session) return <AccesRefuse />;
+  const peut = (p: Parameters<typeof aPermission>[1]) => aPermission(session.user.role, p);
   const annee = anneeCourante();
   const maintenant = new Date();
 
@@ -67,19 +70,25 @@ export default async function ApercuAdminPage() {
         <h2 className="font-semibold text-aura-navy">Exports CSV</h2>
         <p className="mt-1 text-sm text-black/60">Fichiers compatibles Excel (séparateur point-virgule, UTF-8). Ils contiennent des données personnelles : conservez-les en lieu sûr.</p>
         <div className="mt-4 flex flex-wrap gap-3">
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- téléchargement de fichier, pas une page */}
-          <a href="/api/administration/export/membres" className="rounded-md border border-aura-navy px-4 py-2 text-sm font-semibold text-aura-navy hover:bg-aura-navy hover:text-white">
-            Liste des membres
-          </a>
+          {peut("export.membres") && (
+            // eslint-disable-next-line @next/next/no-html-link-for-pages -- téléchargement de fichier, pas une page
+            <a href="/api/administration/export/membres" className="rounded-md border border-aura-navy px-4 py-2 text-sm font-semibold text-aura-navy hover:bg-aura-navy hover:text-white">
+              Liste des membres
+            </a>
+          )}
+          {peut("export.cotisations") && (
           <a
             href={`/api/administration/export/cotisations?annee=${annee}`}
             className="rounded-md border border-aura-navy px-4 py-2 text-sm font-semibold text-aura-navy hover:bg-aura-navy hover:text-white"
           >
             Cotisations {annee}
           </a>
+          )}
+          {peut("cotisations.gerer") && (
           <Link href="/membres/administration/cotisations" className="px-2 py-2 text-sm text-black/60 underline hover:text-aura-navy">
             Autres années…
           </Link>
+          )}
         </div>
       </section>
     </div>

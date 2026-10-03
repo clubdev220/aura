@@ -2,6 +2,7 @@ import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
+import type { Role } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { reinitialiserLimite, verifierLimite } from "@/lib/rate-limit";
 
@@ -127,7 +128,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.sub as string;
-        session.user.role = token.role as "ADMIN" | "MEMBRE";
+        session.user.role = token.role as Role;
         session.user.doitChangerMotDePasse = token.doitChangerMotDePasse === true;
       }
       return session;

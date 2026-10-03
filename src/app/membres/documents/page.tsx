@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { EtatVide, Pastille } from "@/components/admin/ui";
 import { sessionMembre } from "@/lib/autorisation";
+import { estEquipe } from "@/lib/permissions";
 import { formaterTaille } from "@/lib/contenu";
 import { formaterDate } from "@/lib/dates";
 import { extensionDe } from "@/lib/documents";
@@ -11,7 +12,7 @@ export default async function DocumentsMembresPage() {
   if (!session) redirect("/connexion?callbackUrl=/membres/documents");
 
   const documents = await prisma.document.findMany({
-    where: session.user.role === "ADMIN" ? {} : { visibilite: { in: ["PUBLIC", "MEMBRES"] } },
+    where: estEquipe(session.user.role) ? {} : { visibilite: { in: ["PUBLIC", "MEMBRES"] } },
     orderBy: [{ categorie: "asc" }, { createdAt: "desc" }],
     select: { id: true, titre: true, categorie: true, description: true, visibilite: true, taille: true, createdAt: true, cheminFichier: true },
   });

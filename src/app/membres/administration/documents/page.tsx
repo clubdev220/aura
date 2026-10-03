@@ -1,6 +1,6 @@
 import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { AccesRefuse, CLASSE_CHAMP, CLASSE_LIBELLE, EnTeteAdmin, ErreurFlash, EtatVide, MessageFlash, Pastille } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { LIBELLES_VISIBILITE, formaterTaille } from "@/lib/contenu";
 import { formaterDate } from "@/lib/dates";
 import { EXTENSIONS_ACCEPTEES } from "@/lib/documents";
@@ -9,7 +9,7 @@ import { modifierDocumentAction, supprimerDocumentAction } from "./actions";
 import { FormulaireTeleversement } from "./formulaire-televersement";
 
 export default async function AdminDocumentsPage({ searchParams }: PageProps<"/membres/administration/documents">) {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("documents.gerer"))) return <AccesRefuse />;
   const { message, erreur } = await searchParams;
 
   const documents = await prisma.document.findMany({
@@ -94,7 +94,7 @@ export default async function AdminDocumentsPage({ searchParams }: PageProps<"/m
                         className={CLASSE_CHAMP}
                       >
                         <option value="MEMBRES">Membres connectés</option>
-                        <option value="ADMIN">Administrateurs seulement</option>
+                        <option value="ADMIN">Équipe d&rsquo;administration</option>
                       </select>
                     </div>
                   </FormulaireAction>

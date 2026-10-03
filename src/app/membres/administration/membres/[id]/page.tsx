@@ -1,12 +1,14 @@
 import { notFound } from "next/navigation";
 import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { AccesRefuse, CLASSE_CHAMP, CLASSE_LIBELLE, LienRetour } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
+import { peutGererCompte } from "@/lib/garde-fous";
+import { aPermission, DESCRIPTIONS_ROLE, LIBELLES_ROLE, ROLES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { modifierMembreAction, supprimerMembreAction } from "../actions";
 
 export default async function ModifierMembrePage({ params }: PageProps<"/membres/administration/membres/[id]">) {
-  const session = await sessionAdmin();
+  const session = await sessionAvec("membres.modifier");
   if (!session) return <AccesRefuse />;
   const { id } = await params;
 
@@ -19,6 +21,22 @@ export default async function ModifierMembrePage({ params }: PageProps<"/membres
   });
   if (!membre) notFound();
   const estSoiMeme = membre.userId === session.user.id;
+  const peutChangerRole = aPermission(session.user.role, "membres.roles");
+  const peutSupprimer = aPermission(session.user.role, "membres.supprimer");
+
+  if (!peutGererCompte(session, membre.user.role)) {
+    return (
+      <div>
+        <LienRetour href="/membres/administration" libelle="Gestion des membres" />
+        <h1 className="mt-2 text-2xl font-bold text-aura-navy">
+          {membre.prenom} {membre.nom}
+        </h1>
+        <p className="mt-4 text-black/60">
+          Ce membre fait partie de l&rsquo;équipe ({LIBELLES_ROLE[membre.user.role]}) : seul un administrateur peut modifier son compte.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div>
@@ -76,48 +94,71 @@ export default async function ModifierMembrePage({ params }: PageProps<"/membres
             <option value="INACTIF">Inactif</option>
           </select>
         </div>
-        <div>
-          <label htmlFor="role" className={CLASSE_LIBELLE}>
-            Rôle sur le site
-          </label>
-          <select id="role" name="role" defaultValue={membre.user.role} className={CLASSE_CHAMP}>
-            <option value="MEMBRE">Membre</option>
-            <option value="ADMIN">Administrateur</option>
-          </select>
-          {estSoiMeme && <p className="mt-1 text-xs text-black/50">Vous ne pouvez pas retirer vos propres droits.</p>}
-        </div>
+        {peutChangerRole ? (
+          <fieldset className="sm:col-span-2">
+            <legend className={CLASSE_LIBELLE}>Rôle sur le site</legend>
+            {estSoiMeme && <p className="mt-1 text-xs text-black/50">Vous ne pouvez pas modifier votre propre rôle.</p>}
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              {ROLES.map((role) => (
+                <label
+                  key={role}
+                  className="flex cursor-pointer gap-3 rounded-md border border-black/15 p-3 has-[:checked]:border-aura-navy has-[:checked]:bg-aura-navy/5"
+                >
+                  <input
+                    type="radio"
+                    name="role"
+                    value={role}
+                    defaultChecked={membre.user.role === role}
+                    disabled={estSoiMeme && membre.user.role !== role}
+                    className="mt-1 h-4 w-4 shrink-0 accent-aura-navy"
+                  />
+                  <span>
+                    <span className="block text-sm font-semibold text-aura-navy">{LIBELLES_ROLE[role]}</span>
+                    <span className="block text-xs text-black/60">{DESCRIPTIONS_ROLE[role]}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        ) : (
+          <p className="text-sm text-black/60 sm:col-span-2">
+            Rôle sur le site : <strong className="text-aura-navy">{LIBELLES_ROLE[membre.user.role]}</strong> (modifiable par un administrateur).
+          </p>
+        )}
       </FormulaireAction>
 
-      <section className="mt-10 rounded-lg border border-aura-red/30 p-5">
-        <h2 className="font-semibold text-aura-red">Supprimer ce membre</h2>
-        {estSoiMeme ? (
-          <p className="mt-1 text-sm text-black/60">Vous ne pouvez pas supprimer votre propre compte.</p>
-        ) : (
-          <>
-            <p className="mt-1 text-sm text-black/60">
-              Le compte, le profil, les {membre._count.cotisations} cotisation(s) et les {membre._count.rolesCA} mandat(s) au C.A.
-              seront supprimés définitivement.
-              {membre.user._count.articles + membre.user._count.documents > 0 &&
-                " Ses actualités et documents seront rattachés à votre compte."}{" "}
-              Pour simplement suspendre l&rsquo;accès, passez plutôt son statut à « Inactif ».
-            </p>
-            <FormulaireAction
-              action={supprimerMembreAction}
-              libelleBouton="Supprimer définitivement"
-              libelleEnCours="Suppression…"
-              variante="danger"
-              confirmation={`Supprimer définitivement ${membre.prenom} ${membre.nom} ?`}
-              className="mt-4 space-y-3"
-            >
-              <input type="hidden" name="id" value={membre.id} />
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="confirmation" value="oui" required className="h-4 w-4" />
-                Je confirme la suppression de {membre.prenom} {membre.nom}
-              </label>
-            </FormulaireAction>
-          </>
-        )}
-      </section>
+      {peutSupprimer && (
+        <section className="mt-10 rounded-lg border border-aura-red/30 p-5">
+          <h2 className="font-semibold text-aura-red">Supprimer ce membre</h2>
+          {estSoiMeme ? (
+            <p className="mt-1 text-sm text-black/60">Vous ne pouvez pas supprimer votre propre compte.</p>
+          ) : (
+            <>
+              <p className="mt-1 text-sm text-black/60">
+                Le compte, le profil, les {membre._count.cotisations} cotisation(s) et les {membre._count.rolesCA} mandat(s) au C.A.
+                seront supprimés définitivement.
+                {membre.user._count.articles + membre.user._count.documents > 0 &&
+                  " Ses actualités et documents seront rattachés à votre compte."}{" "}
+                Pour simplement suspendre l&rsquo;accès, passez plutôt son statut à « Inactif ».
+              </p>
+              <FormulaireAction
+                action={supprimerMembreAction}
+                libelleBouton="Supprimer définitivement"
+                libelleEnCours="Suppression…"
+                variante="danger"
+                confirmation={`Supprimer définitivement ${membre.prenom} ${membre.nom} ?`}
+                className="mt-4 space-y-3"
+              >
+                <input type="hidden" name="id" value={membre.id} />
+                <label className="flex items-center gap-2 text-sm">
+                  <input type="checkbox" name="confirmation" value="oui" required className="h-4 w-4" />
+                  Je confirme la suppression de {membre.prenom} {membre.nom}
+                </label>
+              </FormulaireAction>
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

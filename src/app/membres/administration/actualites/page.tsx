@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { AccesRefuse, EnTeteAdmin, EtatVide, MessageFlash, Pastille } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { LIBELLES_VISIBILITE } from "@/lib/contenu";
 import { formaterDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminActualitesPage({ searchParams }: PageProps<"/membres/administration/actualites">) {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("actualites.gerer"))) return <AccesRefuse />;
   const { message } = await searchParams;
 
   const articles = await prisma.article.findMany({

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { auth } from "@/lib/auth";
+import { peutAcceder } from "@/lib/permissions";
 
 export async function proxy(request: NextRequest) {
   const session = await auth();
@@ -18,7 +19,7 @@ export async function proxy(request: NextRequest) {
   }
 
   const isAdminArea = request.nextUrl.pathname.startsWith("/membres/administration");
-  if (isAdminArea && session?.user.role !== "ADMIN") {
+  if (isAdminArea && !peutAcceder(session?.user.role, request.nextUrl.pathname)) {
     return NextResponse.redirect(new URL("/membres", request.url));
   }
 

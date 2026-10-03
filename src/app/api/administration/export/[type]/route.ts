@@ -1,6 +1,8 @@
 // Exports CSV réservés aux administrateurs : /api/administration/export/membres et /cotisations?annee=AAAA
 
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
+import { journaliser } from "@/lib/journal";
+import { LIBELLES_ROLE } from "@/lib/permissions";
 import { genererCsv, reponseCsv } from "@/lib/csv";
 import { anneeCourante, versChampDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
@@ -8,10 +10,11 @@ import { prisma } from "@/lib/prisma";
 const LIBELLES_STATUT_COTISATION = { PAYEE: "Payée", EN_ATTENTE: "En attente", EN_RETARD: "En retard" } as const;
 
 export async function GET(request: Request, ctx: RouteContext<"/api/administration/export/[type]">) {
-  if (!(await sessionAdmin())) {
-    return new Response("Accès réservé aux administrateurs.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
-  }
   const { type } = await ctx.params;
+  const session = type === "membres" ? await sessionAvec("export.membres") : type === "cotisations" ? await sessionAvec("export.cotisations") : null;
+  if (!session) {
+    return new Response("Accès refusé.", { status: 403, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+  }
   const date = versChampDate(new Date());
 
   if (type === "membres") {
@@ -28,10 +31,11 @@ export async function GET(request: Request, ctx: RouteContext<"/api/administrati
         m.telephone,
         m.categorie === "FONDATEUR" ? "Fondateur" : "Actif",
         m.statut === "ACTIF" ? "Actif" : "Inactif",
-        m.user.role === "ADMIN" ? "Administrateur" : "Membre",
+        LIBELLES_ROLE[m.user.role],
         versChampDate(m.dateAdhesion),
       ]),
     );
+    await journaliser(session, "export.membres", undefined, { lignes: membres.length });
     return reponseCsv(`membres-aura-${date}.csv`, csv);
   }
 
@@ -61,6 +65,7 @@ export async function GET(request: Request, ctx: RouteContext<"/api/administrati
         ];
       }),
     );
+    await journaliser(session, "export.cotisations", undefined, { annee, lignes: membres.length });
     return reponseCsv(`cotisations-${annee}-aura-${date}.csv`, csv);
   }
 

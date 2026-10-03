@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { exigerAdmin } from "@/lib/autorisation";
+import { exigerPermission } from "@/lib/autorisation";
+import { journaliser } from "@/lib/journal";
 import type { EtatFormulaire } from "@/lib/contenu";
 import { supprimerFichier } from "@/lib/documents";
 import { schemaMetaDocument } from "@/lib/schemas";
@@ -17,7 +18,7 @@ function revaliderDocuments() {
 }
 
 export async function modifierDocumentAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("documents.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Document introuvable." };
   const resultat = schemaMetaDocument.safeParse({
@@ -35,20 +36,22 @@ export async function modifierDocumentAction(_etat: EtatFormulaire, formData: Fo
   });
   if (count === 0) return { erreur: "Document introuvable." };
 
+  await journaliser(session, "document.modifie", { type: "document", id: id.data, libelle: d.titre }, { visibilite: d.visibilite });
   revaliderDocuments();
   redirect("/membres/administration/documents?message=document-modifie");
 }
 
 export async function supprimerDocumentAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("documents.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Document introuvable." };
 
-  const document = await prisma.document.findUnique({ where: { id: id.data }, select: { id: true, cheminFichier: true } });
+  const document = await prisma.document.findUnique({ where: { id: id.data }, select: { id: true, cheminFichier: true, titre: true } });
   if (!document) return { erreur: "Document introuvable (déjà supprimé ?)." };
 
   await prisma.document.delete({ where: { id: document.id } });
   await supprimerFichier(document.cheminFichier);
+  await journaliser(session, "document.supprime", { type: "document", id: document.id, libelle: document.titre });
 
   revaliderDocuments();
   redirect("/membres/administration/documents?message=document-supprime");

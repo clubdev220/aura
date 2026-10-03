@@ -93,7 +93,7 @@ export function FormulaireTeleversement({ extensions }: { extensions: string }) 
         </label>
         <select id="visibilite" name="visibilite" defaultValue="MEMBRES" className={CLASSE_CHAMP}>
           <option value="MEMBRES">Membres connectés</option>
-          <option value="ADMIN">Administrateurs seulement</option>
+          <option value="ADMIN">Équipe d&rsquo;administration</option>
         </select>
       </div>
       <div className="flex items-end">

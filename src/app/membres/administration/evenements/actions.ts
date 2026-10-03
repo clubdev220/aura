@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { exigerAdmin } from "@/lib/autorisation";
+import { exigerPermission } from "@/lib/autorisation";
+import { journaliser } from "@/lib/journal";
 import { PLAN_NB_ANNEES, type EtatFormulaire } from "@/lib/contenu";
 import { analyserDateHeure } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
@@ -61,12 +62,12 @@ function revaliderEvenements() {
 }
 
 export async function creerEvenementAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("evenements.gerer");
   const resultat = lireFormulaire(formData);
   if (!resultat.success) return { erreur: resultat.error.issues[0].message };
   const d = resultat.data;
 
-  await prisma.evenement.create({
+  const evenement = await prisma.evenement.create({
     data: {
       titre: d.titre,
       description: d.description,
@@ -78,12 +79,13 @@ export async function creerEvenementAction(_etat: EtatFormulaire, formData: Form
     },
   });
 
+  await journaliser(session, "evenement.cree", { type: "evenement", id: evenement.id, libelle: d.titre });
   revaliderEvenements();
   redirect("/membres/administration/evenements?message=evenement-cree");
 }
 
 export async function modifierEvenementAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("evenements.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Événement introuvable." };
   const resultat = lireFormulaire(formData);
@@ -106,17 +108,20 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
     },
   });
 
+  await journaliser(session, "evenement.modifie", { type: "evenement", id: existant.id, libelle: d.titre });
   revaliderEvenements();
   redirect("/membres/administration/evenements?message=evenement-modifie");
 }
 
 export async function supprimerEvenementAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("evenements.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Événement introuvable." };
 
-  const { count } = await prisma.evenement.deleteMany({ where: { id: id.data } });
-  if (count === 0) return { erreur: "Événement introuvable (déjà supprimé ?)." };
+  const evenement = await prisma.evenement.findUnique({ where: { id: id.data }, select: { id: true, titre: true } });
+  if (!evenement) return { erreur: "Événement introuvable (déjà supprimé ?)." };
+  await prisma.evenement.delete({ where: { id: evenement.id } });
+  await journaliser(session, "evenement.supprime", { type: "evenement", id: evenement.id, libelle: evenement.titre });
 
   revaliderEvenements();
   redirect("/membres/administration/evenements?message=evenement-supprime");

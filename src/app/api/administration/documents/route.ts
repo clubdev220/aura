@@ -3,7 +3,8 @@
 
 import { revalidatePath } from "next/cache";
 import type { NextRequest } from "next/server";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
+import { journaliser } from "@/lib/journal";
 import { TAILLE_MAX_DOCUMENT, enregistrerFichier, supprimerFichier, validerFichier } from "@/lib/documents";
 import { prisma } from "@/lib/prisma";
 import { verifierLimite } from "@/lib/rate-limit";
@@ -40,8 +41,8 @@ export async function POST(request: NextRequest) {
     return Response.json({ erreur: "Origine de la requête refusée." }, { status: 403 });
   }
 
-  const session = await sessionAdmin();
-  if (!session) return Response.json({ erreur: "Accès réservé aux administrateurs." }, { status: 403 });
+  const session = await sessionAvec("documents.gerer");
+  if (!session) return Response.json({ erreur: "Vous n'avez pas les droits nécessaires pour téléverser des documents." }, { status: 403 });
 
   if (!verifierLimite(`televersement:${session.user.id}`, 30, 10 * 60 * 1000).autorise) {
     return reponse(request, 429, { erreur: "Trop de téléversements, réessayez dans quelques minutes." });
@@ -79,7 +80,7 @@ export async function POST(request: NextRequest) {
 
   const nomStocke = await enregistrerFichier(contenu, validation.extension);
   try {
-    await prisma.document.create({
+    const document = await prisma.document.create({
       data: {
         titre: meta.data.titre,
         categorie: meta.data.categorie || null,
@@ -92,6 +93,7 @@ export async function POST(request: NextRequest) {
         uploadedById: session.user.id,
       },
     });
+    await journaliser(session, "document.televerse", { type: "document", id: document.id, libelle: document.titre }, { visibilite: document.visibilite });
   } catch (e) {
     await supprimerFichier(nomStocke);
     throw e;

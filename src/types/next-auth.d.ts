@@ -1,23 +1,24 @@
 import type { DefaultSession } from "next-auth";
+import type { Role } from "@/lib/permissions";
 
 declare module "next-auth" {
   interface Session {
     user: {
       id: string;
-      role: "ADMIN" | "MEMBRE";
+      role: Role;
       doitChangerMotDePasse: boolean;
     } & DefaultSession["user"];
   }
 
   interface User {
-    role: "ADMIN" | "MEMBRE";
+    role: Role;
     versionMotDePasse?: number;
   }
 }
 
 declare module "next-auth/jwt" {
   interface JWT {
-    role: "ADMIN" | "MEMBRE";
+    role: Role;
     doitChangerMotDePasse?: boolean;
     versionMotDePasse?: number;
   }

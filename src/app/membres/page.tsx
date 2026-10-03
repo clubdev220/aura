@@ -3,6 +3,7 @@ import { auth } from "@/lib/auth";
 import { filtreMandatActif } from "@/lib/conseil";
 import { LIBELLES_POSTE } from "@/lib/contenu";
 import { formaterDate, formaterDateHeure } from "@/lib/dates";
+import { estEquipe } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 export default async function TableauDeBordPage() {
@@ -13,7 +14,7 @@ export default async function TableauDeBordPage() {
   });
 
   // Étape 4 : dernières actualités et prochains événements visibles par les membres.
-  const visibilites = session!.user.role === "ADMIN" ? ["PUBLIC", "MEMBRES", "ADMIN"] as const : ["PUBLIC", "MEMBRES"] as const;
+  const visibilites = estEquipe(session!.user.role) ? ["PUBLIC", "MEMBRES", "ADMIN"] as const : ["PUBLIC", "MEMBRES"] as const;
   const maintenant = new Date();
   const [actualites, evenements] = await Promise.all([
     prisma.article.findMany({

@@ -37,7 +37,7 @@ export default async function EvenementsMembresPage() {
               {e.visibilite !== "PUBLIC" && (
                 <div className="mb-2">
                   <Pastille couleur={e.visibilite === "ADMIN" ? "rouge" : "vert"}>
-                    {e.visibilite === "ADMIN" ? "Administrateurs" : "Réservé aux membres"}
+                    {e.visibilite === "ADMIN" ? "Équipe" : "Réservé aux membres"}
                   </Pastille>
                 </div>
               )}

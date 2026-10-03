@@ -84,7 +84,7 @@ export function Pastille({ couleur, children }: { couleur: "vert" | "or" | "roug
 }
 
 export function AccesRefuse() {
-  return <p className="text-black/60">Accès réservé aux administrateurs.</p>;
+  return <p className="text-black/60">Vous n&rsquo;avez pas les droits nécessaires pour accéder à cette page.</p>;
 }
 
 /** Liens « Retour » discrets en haut des pages d'édition. */

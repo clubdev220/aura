@@ -1,9 +1,9 @@
 import { AccesRefuse, LienRetour } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { FormulaireArticle } from "../formulaire-article";
 
 export default async function NouvelleActualitePage() {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("actualites.gerer"))) return <AccesRefuse />;
   return (
     <div>
       <LienRetour href="/membres/administration/actualites" libelle="Toutes les actualités" />

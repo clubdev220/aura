@@ -5,7 +5,9 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/lib/prisma";
-import { MESSAGE_ACCES_ADMIN, sessionAdmin, type EtatFormulaire } from "@/lib/autorisation";
+import { MESSAGE_ACCES_REFUSE, sessionAvec, type EtatFormulaire } from "@/lib/autorisation";
+import { estDernierAdministrateurActif, MESSAGE_COMPTE_EQUIPE, MESSAGE_DERNIER_ADMIN, peutGererCompte } from "@/lib/garde-fous";
+import { journaliser } from "@/lib/journal";
 
 const creerMembreSchema = z.object({
   email: z
@@ -26,7 +28,8 @@ const creerMembreSchema = z.object({
 });
 
 export async function creerMembreAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  if (!(await sessionAdmin())) return { erreur: MESSAGE_ACCES_ADMIN };
+  const session = await sessionAvec("membres.modifier");
+  if (!session) return { erreur: MESSAGE_ACCES_REFUSE };
 
   const resultat = creerMembreSchema.safeParse({
     email: formData.get("email") ?? "",
@@ -49,8 +52,9 @@ export async function creerMembreAction(_etat: EtatFormulaire, formData: FormDat
 
   const passwordHash = await bcrypt.hash(motDePasse, 12);
 
+  let membreId: string;
   try {
-    await prisma.user.create({
+    const user = await prisma.user.create({
       data: {
         email,
         passwordHash,
@@ -60,7 +64,9 @@ export async function creerMembreAction(_etat: EtatFormulaire, formData: FormDat
           create: { prenom, nom, categorie },
         },
       },
+      select: { membre: { select: { id: true } } },
     });
+    membreId = user.membre!.id;
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       return { erreur: "Ce courriel est déjà utilisé par un autre compte." };
@@ -69,6 +75,7 @@ export async function creerMembreAction(_etat: EtatFormulaire, formData: FormDat
     return { erreur: "Une erreur est survenue lors de la création du membre." };
   }
 
+  await journaliser(session, "membre.cree", { type: "membre", id: membreId, libelle: `${prenom} ${nom}` }, { courriel: email });
   revalidatePath("/membres/administration");
   revalidatePath("/membres/annuaire");
   return { succes: `Le membre ${prenom} ${nom} a été créé.` };
@@ -83,8 +90,8 @@ export async function changerStatutMembreAction(
   _etat: EtatFormulaire,
   formData: FormData,
 ): Promise<EtatFormulaire> {
-  const session = await sessionAdmin();
-  if (!session) return { erreur: MESSAGE_ACCES_ADMIN };
+  const session = await sessionAvec("membres.modifier");
+  if (!session) return { erreur: MESSAGE_ACCES_REFUSE };
 
   const resultat = changerStatutSchema.safeParse({
     membreId: formData.get("membreId"),
@@ -94,16 +101,24 @@ export async function changerStatutMembreAction(
 
   const membre = await prisma.membre.findUnique({
     where: { id: resultat.data.membreId },
-    select: { userId: true },
+    select: { userId: true, prenom: true, nom: true, statut: true, user: { select: { role: true } } },
   });
   if (!membre) return { erreur: "Membre introuvable." };
+  if (!peutGererCompte(session, membre.user.role)) return { erreur: MESSAGE_COMPTE_EQUIPE };
 
-  // Un administrateur ne peut pas se désactiver lui-même (il se bloquerait dehors).
-  if (resultat.data.statut === "INACTIF" && membre.userId === session.user.id) {
-    return { erreur: "Vous ne pouvez pas désactiver votre propre compte." };
+  if (resultat.data.statut === "INACTIF") {
+    // Un utilisateur ne peut pas se désactiver lui-même (il se bloquerait dehors).
+    if (membre.userId === session.user.id) return { erreur: "Vous ne pouvez pas désactiver votre propre compte." };
+    if (await estDernierAdministrateurActif(membre.userId)) return { erreur: MESSAGE_DERNIER_ADMIN };
   }
 
   await prisma.membre.update({ where: { id: resultat.data.membreId }, data: { statut: resultat.data.statut } });
+  await journaliser(
+    session,
+    "membre.statut",
+    { type: "membre", id: resultat.data.membreId, libelle: `${membre.prenom} ${membre.nom}` },
+    { avant: membre.statut, apres: resultat.data.statut },
+  );
   revalidatePath("/membres/administration");
   revalidatePath("/membres/annuaire");
   return undefined;

@@ -1,13 +1,13 @@
 import { notFound } from "next/navigation";
 import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { AccesRefuse, LienRetour } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { prisma } from "@/lib/prisma";
 import { supprimerArticleAction } from "../actions";
 import { FormulaireArticle } from "../formulaire-article";
 
 export default async function ModifierActualitePage({ params }: PageProps<"/membres/administration/actualites/[id]">) {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("actualites.gerer"))) return <AccesRefuse />;
   const { id } = await params;
   const article = await prisma.article.findUnique({ where: { id } });
   if (!article) notFound();

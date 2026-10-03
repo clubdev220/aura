@@ -12,6 +12,9 @@ datasource db {
 
 enum Role {
   ADMIN
+  SECRETARIAT
+  TRESORIER
+  COMMUNICATION
   MEMBRE
 }
 
@@ -66,6 +69,7 @@ model User {
   documents Document[]
 
   jetonsReinitialisation JetonReinitialisation[]
+  actionsJournal         JournalAction[]
 }
 
 model Membre {
@@ -183,4 +187,22 @@ model MessageContact {
   createdAt      DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// Lot A — journal des actions d'administration (qui a fait quoi, et quand)
+model JournalAction {
+  id           String   @id @default(cuid())
+  createdAt    DateTime @default(now())
+  auteurId     String?
+  auteur       User?    @relation(fields: [auteurId], references: [id], onDelete: SetNull)
+  // Nom de l'auteur au moment de l'action (conservé si le compte est supprimé)
+  auteurNom    String
+  action       String
+  cibleType    String?
+  cibleId      String?
+  cibleLibelle String?
+  details      Json?
+
+  @@index([createdAt])
+  @@index([action])
 }

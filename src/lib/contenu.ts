@@ -8,7 +8,7 @@ export type EtatFormulaire = { erreur?: string; succes?: string } | undefined;
 export const LIBELLES_VISIBILITE: Record<Visibilite, string> = {
   PUBLIC: "Public",
   MEMBRES: "Membres connectés",
-  ADMIN: "Administrateurs seulement",
+  ADMIN: "Équipe d'administration",
 };
 
 export const LIBELLES_POSTE: Record<PosteCA, string> = {

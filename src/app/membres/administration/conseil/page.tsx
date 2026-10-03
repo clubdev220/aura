@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { AccesRefuse, CLASSE_CHAMP, CLASSE_LIBELLE, EnTeteAdmin, EtatVide, MessageFlash, Pastille } from "@/components/admin/ui";
-import { sessionAdmin } from "@/lib/autorisation";
+import { sessionAvec } from "@/lib/autorisation";
 import { LIBELLES_POSTE, ORDRE_POSTES } from "@/lib/contenu";
 import { formaterDate, versChampDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { attribuerPosteAction, modifierMandatAction, retirerPosteAction, terminerMandatAction } from "./actions";
 
 export default async function AdminConseilPage({ searchParams }: PageProps<"/membres/administration/conseil">) {
-  if (!(await sessionAdmin())) return <AccesRefuse />;
+  if (!(await sessionAvec("conseil.gerer"))) return <AccesRefuse />;
   const { message } = await searchParams;
 
   const [membres, roles] = await Promise.all([

@@ -3,7 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { exigerAdmin } from "@/lib/autorisation";
+import { exigerPermission } from "@/lib/autorisation";
+import { journaliser } from "@/lib/journal";
 import { slugifier, type EtatFormulaire } from "@/lib/contenu";
 import { prisma } from "@/lib/prisma";
 
@@ -56,7 +57,7 @@ function revaliderActualites(slug?: string | null) {
 }
 
 export async function creerArticleAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  const session = await exigerAdmin();
+  const session = await exigerPermission("actualites.gerer");
   const resultat = lireFormulaire(formData);
   if (!resultat.success) return { erreur: resultat.error.issues[0].message };
   const d = resultat.data;
@@ -80,12 +81,13 @@ export async function creerArticleAction(_etat: EtatFormulaire, formData: FormDa
     },
   });
 
+  await journaliser(session, "article.cree", { type: "article", id: article.id, libelle: article.titre }, { statut: d.statut, visibilite: d.visibilite });
   revaliderActualites(article.slug);
   redirect("/membres/administration/actualites?message=article-cree");
 }
 
 export async function modifierArticleAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("actualites.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Actualité introuvable." };
   const resultat = lireFormulaire(formData);
@@ -115,20 +117,22 @@ export async function modifierArticleAction(_etat: EtatFormulaire, formData: For
     },
   });
 
+  await journaliser(session, "article.modifie", { type: "article", id: existant.id, libelle: d.titre }, { statut: d.statut, visibilite: d.visibilite });
   revaliderActualites(existant.slug);
   if (slug !== existant.slug) revaliderActualites(slug);
   redirect("/membres/administration/actualites?message=article-modifie");
 }
 
 export async function supprimerArticleAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  await exigerAdmin();
+  const session = await exigerPermission("actualites.gerer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Actualité introuvable." };
 
-  const existant = await prisma.article.findUnique({ where: { id: id.data }, select: { id: true, slug: true } });
+  const existant = await prisma.article.findUnique({ where: { id: id.data }, select: { id: true, slug: true, titre: true } });
   if (!existant) return { erreur: "Actualité introuvable (déjà supprimée ?)." };
 
   await prisma.article.delete({ where: { id: existant.id } });
+  await journaliser(session, "article.supprime", { type: "article", id: existant.id, libelle: existant.titre });
   revaliderActualites(existant.slug);
   redirect("/membres/administration/actualites?message=article-supprime");
 }

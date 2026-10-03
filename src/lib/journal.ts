@@ -1,0 +1,73 @@
+// Journal des actions d'administration : qui a fait quoi, sur quoi, et quand.
+// L'écriture ne doit jamais faire échouer l'action journalisée : les erreurs sont seulement consignées.
+
+import type { Session } from "next-auth";
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/lib/prisma";
+
+export const LIBELLES_ACTION = {
+  "membre.cree": "Membre créé",
+  "membre.modifie": "Fiche membre modifiée",
+  "membre.statut": "Statut d'un membre changé",
+  "membre.role": "Rôle d'un membre changé",
+  "membre.supprime": "Membre supprimé",
+  "cotisation.enregistree": "Cotisation enregistrée",
+  "article.cree": "Actualité créée",
+  "article.modifie": "Actualité modifiée",
+  "article.supprime": "Actualité supprimée",
+  "evenement.cree": "Événement créé",
+  "evenement.modifie": "Événement modifié",
+  "evenement.supprime": "Événement supprimé",
+  "document.televerse": "Document téléversé",
+  "document.modifie": "Document modifié",
+  "document.supprime": "Document supprimé",
+  "conseil.attribue": "Poste du conseil attribué",
+  "conseil.modifie": "Mandat modifié",
+  "conseil.termine": "Mandat terminé",
+  "conseil.retire": "Poste du conseil retiré",
+  "export.membres": "Export de la liste des membres",
+  "export.cotisations": "Export des cotisations",
+} as const;
+
+export type CodeAction = keyof typeof LIBELLES_ACTION;
+
+/** Familles d'actions proposées comme filtre sur la page du journal. */
+export const FAMILLES_ACTION: Record<string, string> = {
+  membre: "Membres",
+  cotisation: "Cotisations",
+  article: "Actualités",
+  evenement: "Événements",
+  document: "Documents",
+  conseil: "Conseil",
+  export: "Exports",
+};
+
+type Cible = { type: string; id?: string | null; libelle?: string | null };
+
+export async function journaliser(
+  session: Session,
+  action: CodeAction,
+  cible?: Cible,
+  details?: Record<string, string | number | boolean | null>,
+): Promise<void> {
+  try {
+    const auteur = await prisma.user.findUnique({
+      where: { id: session.user.id },
+      select: { email: true, membre: { select: { prenom: true, nom: true } } },
+    });
+    const auteurNom = auteur?.membre ? `${auteur.membre.prenom} ${auteur.membre.nom}` : (auteur?.email ?? "Compte supprimé");
+    await prisma.journalAction.create({
+      data: {
+        auteurId: session.user.id,
+        auteurNom,
+        action,
+        cibleType: cible?.type ?? null,
+        cibleId: cible?.id ?? null,
+        cibleLibelle: cible?.libelle?.slice(0, 200) ?? null,
+        details: (details ?? undefined) as Prisma.InputJsonValue | undefined,
+      },
+    });
+  } catch (erreur) {
+    console.error(`Journal : impossible d'enregistrer l'action ${action}`, erreur);
+  }
+}

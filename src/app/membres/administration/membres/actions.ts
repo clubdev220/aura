@@ -1,14 +1,17 @@
 "use server";
 
-// Actions ajoutées à l'étape 4 : modification et suppression d'un membre.
-// (Les actions historiques de création/désactivation restent dans ../actions.ts.)
+// Modification et suppression d'un membre.
+// (Les actions de création/désactivation rapide restent dans ../actions.ts.)
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
-import { exigerAdmin } from "@/lib/autorisation";
+import { exigerPermission } from "@/lib/autorisation";
 import type { EtatFormulaire } from "@/lib/contenu";
+import { estDernierAdministrateurActif, MESSAGE_COMPTE_EQUIPE, MESSAGE_DERNIER_ADMIN, peutGererCompte } from "@/lib/garde-fous";
+import { journaliser } from "@/lib/journal";
+import { aPermission, ROLES } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 
 const schemaId = z.string().trim().min(1).max(50);
@@ -24,7 +27,8 @@ const schemaMembre = z.object({
     .refine((v) => v === "" || /^[0-9+().\s-]{7,30}$/.test(v), "Numéro de téléphone invalide."),
   categorie: z.enum(["FONDATEUR", "ACTIF"], { error: "Catégorie invalide." }),
   statut: z.enum(["ACTIF", "INACTIF"], { error: "Statut invalide." }),
-  role: z.enum(["ADMIN", "MEMBRE"], { error: "Rôle invalide." }),
+  // Absent du formulaire pour qui ne peut pas attribuer les rôles : le rôle actuel est alors conservé.
+  role: z.enum(ROLES, { error: "Rôle invalide." }).optional(),
 });
 
 function revaliderMembres(id?: string) {
@@ -37,7 +41,7 @@ function revaliderMembres(id?: string) {
 }
 
 export async function modifierMembreAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  const session = await exigerAdmin();
+  const session = await exigerPermission("membres.modifier");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Membre introuvable." };
   const resultat = schemaMembre.safeParse({
@@ -47,21 +51,28 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
     telephone: formData.get("telephone") ?? "",
     categorie: formData.get("categorie"),
     statut: formData.get("statut"),
-    role: formData.get("role"),
+    role: formData.get("role") ?? undefined,
   });
   if (!resultat.success) return { erreur: resultat.error.issues[0].message };
   const d = resultat.data;
 
-  const membre = await prisma.membre.findUnique({ where: { id: id.data }, include: { user: { select: { id: true, role: true } } } });
+  const membre = await prisma.membre.findUnique({ where: { id: id.data }, include: { user: { select: { id: true, role: true, email: true } } } });
   if (!membre) return { erreur: "Membre introuvable." };
+  if (!peutGererCompte(session, membre.user.role)) return { erreur: MESSAGE_COMPTE_EQUIPE };
+
+  const peutChangerRole = aPermission(session.user.role, "membres.roles");
+  const nouveauRole = peutChangerRole && d.role ? d.role : membre.user.role;
 
   const estSoiMeme = membre.userId === session.user.id;
-  if (estSoiMeme && d.role !== "ADMIN") return { erreur: "Vous ne pouvez pas retirer vos propres droits d'administrateur." };
+  if (estSoiMeme && nouveauRole !== membre.user.role) return { erreur: "Vous ne pouvez pas modifier votre propre rôle." };
   if (estSoiMeme && d.statut !== "ACTIF") return { erreur: "Vous ne pouvez pas désactiver votre propre compte." };
+
+  const retireAdmin = membre.user.role === "ADMIN" && (nouveauRole !== "ADMIN" || d.statut !== "ACTIF");
+  if (retireAdmin && (await estDernierAdministrateurActif(membre.userId))) return { erreur: MESSAGE_DERNIER_ADMIN };
 
   try {
     await prisma.$transaction([
-      prisma.user.update({ where: { id: membre.userId }, data: { email: d.email, role: d.role } }),
+      prisma.user.update({ where: { id: membre.userId }, data: { email: d.email, role: nouveauRole } }),
       prisma.membre.update({
         where: { id: membre.id },
         data: { prenom: d.prenom, nom: d.nom, telephone: d.telephone || null, categorie: d.categorie, statut: d.statut },
@@ -74,21 +85,40 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
     throw e;
   }
 
+  const cible = { type: "membre", id: membre.id, libelle: `${d.prenom} ${d.nom}` };
+  if (nouveauRole !== membre.user.role) {
+    await journaliser(session, "membre.role", cible, { avant: membre.user.role, apres: nouveauRole });
+  }
+  if (d.statut !== membre.statut) {
+    await journaliser(session, "membre.statut", cible, { avant: membre.statut, apres: d.statut });
+  }
+  const champs = [
+    d.prenom !== membre.prenom || d.nom !== membre.nom ? "nom" : null,
+    d.email !== membre.user.email ? "courriel" : null,
+    (d.telephone || null) !== membre.telephone ? "téléphone" : null,
+    d.categorie !== membre.categorie ? "catégorie" : null,
+  ].filter(Boolean);
+  if (champs.length > 0) await journaliser(session, "membre.modifie", cible, { champs: champs.join(", ") });
+
   revaliderMembres(membre.id);
   redirect("/membres/administration?message=membre-modifie");
 }
 
 export async function supprimerMembreAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  const session = await exigerAdmin();
+  const session = await exigerPermission("membres.supprimer");
   const id = schemaId.safeParse(formData.get("id"));
   if (!id.success) return { erreur: "Membre introuvable." };
   if (formData.get("confirmation") !== "oui") {
     return { erreur: "Cochez la case de confirmation pour supprimer ce membre." };
   }
 
-  const membre = await prisma.membre.findUnique({ where: { id: id.data }, select: { id: true, userId: true } });
+  const membre = await prisma.membre.findUnique({
+    where: { id: id.data },
+    select: { id: true, userId: true, prenom: true, nom: true, user: { select: { email: true } } },
+  });
   if (!membre) return { erreur: "Membre introuvable (déjà supprimé ?)." };
   if (membre.userId === session.user.id) return { erreur: "Vous ne pouvez pas supprimer votre propre compte." };
+  if (await estDernierAdministrateurActif(membre.userId)) return { erreur: MESSAGE_DERNIER_ADMIN };
 
   await prisma.$transaction([
     // Les contenus rédigés ou téléversés par ce membre sont rattachés à l'administrateur qui supprime.
@@ -98,6 +128,12 @@ export async function supprimerMembreAction(_etat: EtatFormulaire, formData: For
     prisma.user.delete({ where: { id: membre.userId } }),
   ]);
 
+  await journaliser(
+    session,
+    "membre.supprime",
+    { type: "membre", id: membre.id, libelle: `${membre.prenom} ${membre.nom}` },
+    { courriel: membre.user.email },
+  );
   revaliderMembres();
   redirect("/membres/administration?message=membre-supprime");
 }

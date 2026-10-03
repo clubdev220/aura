@@ -1,12 +1,10 @@
-import { auth } from "@/lib/auth";
+import { AccesRefuse } from "@/components/admin/ui";
+import { sessionAvec } from "@/lib/autorisation";
 import { prisma } from "@/lib/prisma";
 import { FormulaireCotisation } from "./formulaire-cotisation";
 
 export default async function CotisationsPage({ searchParams }: PageProps<"/membres/administration/cotisations">) {
-  const session = await auth();
-  if (session?.user.role !== "ADMIN") {
-    return <p className="text-black/60">Accès réservé aux administrateurs.</p>;
-  }
+  if (!(await sessionAvec("cotisations.gerer"))) return <AccesRefuse />;
 
   // Étape 4 : historique par année (?annee=AAAA), année en cours par défaut.
   const anneeCourante = new Date().getFullYear();
