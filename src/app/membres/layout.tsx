@@ -1,0 +1,48 @@
+import Link from "next/link";
+import { auth } from "@/lib/auth";
+
+export default async function MembresLayout({ children }: LayoutProps<"/membres">) {
+  const session = await auth();
+  const isAdmin = session?.user.role === "ADMIN";
+
+  return (
+    <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12 md:flex-row md:gap-8">
+      <aside className="shrink-0 md:w-56">
+        <nav className="flex gap-2 overflow-x-auto pb-2 md:flex-col md:space-y-1 md:overflow-visible md:pb-0">
+          <Link
+            href="/membres"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+          >
+            Tableau de bord
+          </Link>
+          <Link
+            href="/membres/annuaire"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+          >
+            Annuaire des membres
+          </Link>
+          {isAdmin && (
+            <>
+              <div className="hidden pt-4 text-xs font-semibold uppercase tracking-wide text-black/60 md:block">
+                Administration
+              </div>
+              <Link
+                href="/membres/administration"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+              >
+                Gestion des membres
+              </Link>
+              <Link
+                href="/membres/administration/cotisations"
+                className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+              >
+                Adhésions & cotisations
+              </Link>
+            </>
+          )}
+        </nav>
+      </aside>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}

@@ -1,0 +1,129 @@
+// Schéma de données pour le site de gestion de l'association L'AURA
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  ADMIN
+  MEMBRE
+}
+
+enum CategorieMembre {
+  FONDATEUR
+  ACTIF
+}
+
+enum StatutMembre {
+  ACTIF
+  INACTIF
+}
+
+enum PosteCA {
+  PRESIDENT
+  VICE_PRESIDENT
+  SECRETAIRE
+  TRESORIER
+  ADMINISTRATEUR
+}
+
+enum StatutCotisation {
+  PAYEE
+  EN_ATTENTE
+  EN_RETARD
+}
+
+enum Visibilite {
+  PUBLIC
+  MEMBRES
+  ADMIN
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  role         Role     @default(MEMBRE)
+  createdAt    DateTime @default(now())
+
+  membre    Membre?
+  articles  Article[]
+  documents Document[]
+}
+
+model Membre {
+  id             String          @id @default(cuid())
+  userId         String          @unique
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prenom         String
+  nom            String
+  telephone      String?
+  categorie      CategorieMembre @default(ACTIF)
+  statut         StatutMembre    @default(ACTIF)
+  dateAdhesion   DateTime        @default(now())
+
+  rolesCA     RoleCA[]
+  cotisations Cotisation[]
+
+  createdAt DateTime @updatedAt
+}
+
+model RoleCA {
+  id            String    @id @default(cuid())
+  membreId      String
+  membre        Membre    @relation(fields: [membreId], references: [id], onDelete: Cascade)
+  poste         PosteCA
+  mandatDebut   DateTime  @default(now())
+  mandatFin     DateTime?
+}
+
+model Cotisation {
+  id            String           @id @default(cuid())
+  membreId      String
+  membre        Membre           @relation(fields: [membreId], references: [id], onDelete: Cascade)
+  annee         Int
+  montant       Decimal          @db.Decimal(10, 2)
+  datePaiement  DateTime?
+  statut        StatutCotisation @default(EN_ATTENTE)
+
+  @@unique([membreId, annee])
+}
+
+model Evenement {
+  id          String   @id @default(cuid())
+  titre       String
+  description String
+  dateDebut   DateTime
+  dateFin     DateTime?
+  lieu        String?
+  anneePlan   Int?
+  visibilite  Visibilite @default(PUBLIC)
+  createdAt   DateTime @default(now())
+}
+
+model Article {
+  id          String     @id @default(cuid())
+  titre       String
+  contenu     String
+  visibilite  Visibilite @default(PUBLIC)
+  authorId    String
+  author      User       @relation(fields: [authorId], references: [id])
+  publishedAt DateTime   @default(now())
+}
+
+model Document {
+  id           String     @id @default(cuid())
+  titre        String
+  cheminFichier String
+  categorie    String?
+  visibilite   Visibilite @default(MEMBRES)
+  uploadedById String
+  uploadedBy   User       @relation(fields: [uploadedById], references: [id])
+  createdAt    DateTime   @default(now())
+}
