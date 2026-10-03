@@ -1,5 +1,13 @@
+import { metadataPage } from "@/lib/seo";
 import { PhotoHero } from "@/components/photo-hero";
 import { WeavePattern } from "@/components/weave-pattern";
+
+export const metadata = metadataPage({
+  titre: "Mission & objectifs",
+  description:
+    "La mission de L'AURA : favoriser l'excellence, l'intégration et le codéveloppement entre le Canada et l'Afrique à travers 10 objets fondamentaux.",
+  chemin: "/mission",
+});
 
 const objets = [
   {
@@ -58,11 +66,11 @@ export default function MissionPage() {
   return (
     <div>
       <PhotoHero
-        src="https://images.pexels.com/photos/13116381/pexels-photo-13116381.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        src="/images/poignee-de-main-partenaires.webp"
         alt="Poignée de main entre deux partenaires en Afrique"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">Notre mission</p>
-        <h1 className="font-display mt-4 text-4xl font-bold sm:text-5xl">
+        <h1 className="font-display mt-4 text-3xl font-bold min-[360px]:text-4xl sm:text-5xl">
           Favoriser l&rsquo;excellence, l&rsquo;intégration et le codéveloppement
         </h1>
         <p className="mx-auto mt-7 max-w-2xl text-lg text-white/70">
@@ -73,7 +81,7 @@ export default function MissionPage() {
 
       <section className="mx-auto max-w-4xl px-6 py-24">
         <div className="mb-14">
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold-dark">
             Nos engagements
           </p>
           <h2 className="font-display mt-3 text-3xl font-bold text-aura-navy">
@@ -84,7 +92,7 @@ export default function MissionPage() {
         <ol>
           {objets.map((objet, i) => (
             <li key={objet.titre} className="grid gap-4 border-t border-black/10 py-8 first:pt-0 sm:grid-cols-[4rem_1fr]">
-              <span className="font-display text-4xl font-bold text-aura-gold/70">
+              <span aria-hidden className="font-display text-4xl font-bold text-aura-gold/70">
                 {String(i + 1).padStart(2, "0")}
               </span>
               <div>

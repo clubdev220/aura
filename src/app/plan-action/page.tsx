@@ -1,4 +1,12 @@
+import { metadataPage } from "@/lib/seo";
 import { PhotoHero } from "@/components/photo-hero";
+
+export const metadata = metadataPage({
+  titre: "Plan d'action 2026-2030",
+  description:
+    "Le plan d'action stratégique 2026-2030 de L'AURA : cinq années pour bâtir des ponts économiques, culturels et académiques entre le Canada et l'Afrique.",
+  chemin: "/plan-action",
+});
 
 const annees = [
   {
@@ -53,7 +61,7 @@ export default function PlanActionPage() {
   return (
     <div>
       <PhotoHero
-        src="https://images.pexels.com/photos/1181738/pexels-photo-1181738.jpeg?auto=compress&cs=tinysrgb&w=1920"
+        src="/images/collaboration-reunion.webp"
         alt="Professionnels divers collaborant en réunion"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">
@@ -73,7 +81,7 @@ export default function PlanActionPage() {
         <div className="space-y-16">
           {annees.map((annee) => (
             <div key={annee.numero} className="grid gap-6 border-t border-black/10 pt-12 first:border-0 first:pt-0 sm:grid-cols-[6rem_1fr]">
-              <span className="font-display text-6xl font-bold text-aura-gold/60">{annee.numero}</span>
+              <span aria-hidden className="font-display text-6xl font-bold text-aura-gold/60">{annee.numero}</span>
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-black/60">Année {annee.numero}</p>
                 <h2 className="font-display mt-1 text-2xl font-bold text-aura-navy">{annee.titre}</h2>

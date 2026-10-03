@@ -6,6 +6,8 @@
   --aura-navy: #14213d;
   --aura-red: #ce1126;
   --aura-gold: #f4b400;
+  /* Or assombri pour le texte sur fond clair (contraste ≥ 4,5:1 sur blanc). */
+  --aura-gold-dark: #8a6500;
   --aura-green: #1c7c40;
 }
 
@@ -15,6 +17,7 @@
   --color-aura-navy: var(--aura-navy);
   --color-aura-red: var(--aura-red);
   --color-aura-gold: var(--aura-gold);
+  --color-aura-gold-dark: var(--aura-gold-dark);
   --color-aura-green: var(--aura-green);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
@@ -31,4 +34,32 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display), Georgia, serif;
+}
+
+/* Césure automatique des mots longs (ex. « codéveloppement ») sur petits écrans. */
+h1,
+h2 {
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+
+/* Focus clavier visible et cohérent : marine sur fond clair… */
+:focus-visible {
+  outline: 2px solid var(--aura-navy);
+  outline-offset: 3px;
+}
+
+/* …et or sur les zones sombres (en-têtes photo, bandeaux marine, pied de page). */
+.zone-sombre :focus-visible {
+  outline-color: var(--aura-gold);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
