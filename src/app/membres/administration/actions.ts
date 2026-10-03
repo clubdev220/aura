@@ -55,6 +55,7 @@ export async function creerMembreAction(_etat: EtatFormulaire, formData: FormDat
         email,
         passwordHash,
         role: "MEMBRE",
+        doitChangerMotDePasse: true,
         membre: {
           create: { prenom, nom, categorie },
         },

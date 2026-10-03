@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ChangementObligatoire } from "./compte/changement-obligatoire";
+
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function MembresLayout({ children }: LayoutProps<"/membres">) {
   const session = await auth();

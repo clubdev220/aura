@@ -9,12 +9,14 @@ const colonnes = [
       { href: "/a-propos", label: "Qui sommes-nous" },
       { href: "/mission", label: "Mission & objectifs" },
       { href: "/plan-action", label: "Plan d'action 2026-2030" },
+      { href: "/conseil", label: "Notre conseil" },
     ],
   },
   {
     titre: "Ressources",
     liens: [
       { href: "/actualites", label: "Actualités" },
+      { href: "/evenements", label: "Événements" },
       { href: "/contact", label: "Contact" },
       { href: "/connexion", label: "Espace membres" },
     ],

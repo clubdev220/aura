@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { auth } from "@/lib/auth";
+import { auth, signOut } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { reinitialiserLimite, verifierLimite } from "@/lib/rate-limit";
 import { delaiEnMinutes } from "@/lib/requete";
@@ -77,10 +77,9 @@ export async function changerMotDePasseAction(
   ]);
   reinitialiserLimite(cleLimite);
 
-  if (user.doitChangerMotDePasse) {
-    revalidatePath("/membres", "layout");
-    redirect("/membres");
-  }
+  // Toutes les sessions ouvertes avec l'ancien mot de passe (y compris celle-ci) sont invalidées :
+  // le membre se reconnecte avec son nouveau mot de passe.
+  await signOut({ redirectTo: "/connexion?reinitialise=1&callbackUrl=/membres" });
   return { succes: "Votre mot de passe a été modifié." };
 }
 

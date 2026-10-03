@@ -16,7 +16,7 @@ export const MESSAGE_ACCES_ADMIN = "Accès réservé aux administrateurs.";
  */
 export async function sessionAdmin(): Promise<Session | null> {
   const session = await auth();
-  if (!session?.user?.id || session.user.role !== "ADMIN") return null;
+  if (!session?.user?.id || session.user.role !== "ADMIN" || session.user.doitChangerMotDePasse) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { role: true },
@@ -35,7 +35,7 @@ export async function exigerAdmin(): Promise<Session> {
 /** Retourne la session d'un utilisateur connecté dont le compte existe toujours, sinon `null`. */
 export async function sessionMembre(): Promise<Session | null> {
   const session = await auth();
-  if (!session?.user?.id) return null;
+  if (!session?.user?.id || session.user.doitChangerMotDePasse) return null;
   const user = await prisma.user.findUnique({
     where: { id: session.user.id },
     select: { role: true },

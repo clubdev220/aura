@@ -6,6 +6,7 @@ export const navLinks: NavLink[] = [
   { href: "/mission", label: "Mission & objectifs" },
   { href: "/plan-action", label: "Plan d'action" },
   { href: "/actualites", label: "Actualités" },
+  { href: "/evenements", label: "Événements" },
   { href: "/contact", label: "Contact" },
 ];
 

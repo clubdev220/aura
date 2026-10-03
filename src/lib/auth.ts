@@ -43,11 +43,22 @@ function adresseIp(request: Request | undefined): string {
 async function utilisateurAutorise(userId: string) {
   const user = await prisma.user.findUnique({
     where: { id: userId },
-    select: { id: true, role: true, membre: { select: { statut: true } } },
+    select: {
+      id: true,
+      role: true,
+      doitChangerMotDePasse: true,
+      motDePasseModifieLe: true,
+      membre: { select: { statut: true } },
+    },
   });
   if (!user) return null;
   if (user.membre?.statut === "INACTIF") return null;
   return user;
+}
+
+/** Empreinte de la date du dernier changement de mot de passe (0 si jamais changé). */
+function versionMotDePasse(modifieLe: Date | null): number {
+  return modifieLe?.getTime() ?? 0;
 }
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
@@ -89,25 +100,35 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         reinitialiserLimite(cleCourriel);
-        return { id: user.id, email: user.email, role: user.role };
+        return {
+          id: user.id,
+          email: user.email,
+          role: user.role,
+          versionMotDePasse: versionMotDePasse(user.motDePasseModifieLe),
+        };
       },
     }),
   ],
   callbacks: {
-    async jwt({ token }) {
+    async jwt({ token, user }) {
       // Revalidation à chaque lecture de la session : un admin rétrogradé ou un membre
       // désactivé perd immédiatement ses droits, sans attendre l'expiration du JWT.
       // (Le proxy tourne sur le runtime Node.js en Next 16, Prisma y est donc utilisable.)
       if (!token.sub) return null;
-      const user = await utilisateurAutorise(token.sub);
-      if (!user) return null;
-      token.role = user.role;
+      if (user) token.versionMotDePasse = user.versionMotDePasse;
+      const autorise = await utilisateurAutorise(token.sub);
+      if (!autorise) return null;
+      // Un changement ou une réinitialisation du mot de passe invalide toutes les sessions ouvertes avant.
+      if ((token.versionMotDePasse ?? 0) !== versionMotDePasse(autorise.motDePasseModifieLe)) return null;
+      token.role = autorise.role;
+      token.doitChangerMotDePasse = autorise.doitChangerMotDePasse;
       return token;
     },
     async session({ session, token }) {
       if (session.user) {
         session.user.id = token.sub as string;
         session.user.role = token.role as "ADMIN" | "MEMBRE";
+        session.user.doitChangerMotDePasse = token.doitChangerMotDePasse === true;
       }
       return session;
     },

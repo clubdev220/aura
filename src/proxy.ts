@@ -12,6 +12,11 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // Mot de passe temporaire : seule la page « Mon compte » est accessible tant qu'il n'est pas remplacé.
+  if (isMembreArea && session?.user.doitChangerMotDePasse && request.nextUrl.pathname !== "/membres/compte") {
+    return NextResponse.redirect(new URL("/membres/compte", request.url));
+  }
+
   const isAdminArea = request.nextUrl.pathname.startsWith("/membres/administration");
   if (isAdminArea && session?.user.role !== "ADMIN") {
     return NextResponse.redirect(new URL("/membres", request.url));
