@@ -15,7 +15,7 @@ export default async function AdminConseilPage({ searchParams }: PageProps<"/mem
     prisma.membre.findMany({ where: { statut: "ACTIF" }, orderBy: [{ nom: "asc" }, { prenom: "asc" }], select: { id: true, prenom: true, nom: true } }),
     prisma.roleCA.findMany({
       orderBy: { mandatDebut: "desc" },
-      include: { membre: { select: { prenom: true, nom: true, statut: true } } },
+      include: { membre: { select: { prenom: true, nom: true, statut: true, conseilNomPublic: true } } },
     }),
   ]);
 
@@ -31,7 +31,7 @@ export default async function AdminConseilPage({ searchParams }: PageProps<"/mem
     <div>
       <EnTeteAdmin
         titre="Conseil d'administration"
-        description="Attribuez les postes et suivez les mandats. Les mandats en cours sont affichés sur la page publique « Notre conseil »."
+        description="Attribuez les postes et suivez les mandats. Les mandats en cours figurent sur la page publique « Notre conseil » : le nom n'y est affiché qu'avec l'accord du dirigeant (Mon compte)."
       />
       <MessageFlash code={message} />
 
@@ -103,6 +103,8 @@ export default async function AdminConseilPage({ searchParams }: PageProps<"/mem
                 <div className="flex flex-wrap gap-2">
                   {etat(r) === "a-venir" && <Pastille couleur="or">À venir</Pastille>}
                   {r.membre.statut !== "ACTIF" && <Pastille couleur="rouge">Membre inactif (masqué)</Pastille>}
+                  {r.membre.statut === "ACTIF" &&
+                    (r.membre.conseilNomPublic ? <Pastille couleur="vert">Nom public</Pastille> : <Pastille couleur="gris">Nom masqué (sans accord)</Pastille>)}
                 </div>
               </div>
               <details className="mt-2">

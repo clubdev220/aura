@@ -4,7 +4,8 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { exigerPermission } from "@/lib/autorisation";
-import { LIBELLES_POSTE } from "@/lib/contenu";
+import { LIBELLES_POSTE, ORDRE_POSTES } from "@/lib/contenu";
+import type { PosteCA } from "@/generated/prisma/client";
 import { journaliser } from "@/lib/journal";
 import type { EtatFormulaire } from "@/lib/contenu";
 import { analyserDate } from "@/lib/dates";
@@ -26,7 +27,7 @@ const schemaDates = z
 
 const schemaAttribution = z.object({
   membreId: z.string({ error: "Choisissez un membre." }).trim().min(1, "Choisissez un membre.").max(50),
-  poste: z.enum(["PRESIDENT", "VICE_PRESIDENT", "SECRETAIRE", "TRESORIER", "ADMINISTRATEUR"], { error: "Poste invalide." }),
+  poste: z.enum(ORDRE_POSTES as [PosteCA, ...PosteCA[]], { error: "Poste invalide." }),
 });
 
 function lireDates(formData: FormData) {

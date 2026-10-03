@@ -7,6 +7,9 @@ import { formaterDate, formaterDateHeure } from "@/lib/dates";
 import { estEquipe } from "@/lib/permissions";
 import { prisma } from "@/lib/prisma";
 import { formaterMontant, marquerRetards } from "@/lib/cotisations";
+import { CATEGORIES_COTISATION } from "@/lib/adhesion";
+import { anneeCourante } from "@/lib/dates";
+import { lireParametre } from "@/lib/parametres";
 
 export default async function TableauDeBordPage() {
   const session = await auth();
@@ -32,9 +35,47 @@ export default async function TableauDeBordPage() {
     }),
   ]);
 
+  const annee = anneeCourante();
+  const cotisationAnnee = membre?.cotisations.find((c) => c.annee === annee);
+  const instructions = cotisationAnnee && cotisationAnnee.statut !== "PAYEE" ? await lireParametre("instructionsPaiement") : null;
+  const categorie = membre?.categorieCotisation ? CATEGORIES_COTISATION[membre.categorieCotisation] : null;
+
   return (
     <div>
       <h1 className="text-2xl font-bold text-aura-navy">Tableau de bord</h1>
+
+      {cotisationAnnee?.statut === "PAYEE" && (
+        <p role="status" className="mt-6 border-l-4 border-aura-green bg-aura-green/5 px-4 py-3 text-sm text-aura-green">
+          Votre cotisation {annee} est réglée. Merci pour votre engagement !
+          {cotisationAnnee.numeroRecu && (
+             
+            <a href={`/api/cotisations/${cotisationAnnee.id}/recu`} className="ml-2 font-semibold underline">
+              Télécharger le reçu
+            </a>
+          )}
+        </p>
+      )}
+      {cotisationAnnee && cotisationAnnee.statut !== "PAYEE" && (
+        <div
+          role="status"
+          className={`mt-6 border-l-4 px-4 py-3 text-sm ${
+            cotisationAnnee.statut === "EN_RETARD" ? "border-aura-red bg-aura-red/5 text-black/80" : "border-aura-gold bg-aura-gold/10 text-black/80"
+          }`}
+        >
+          <p className="font-semibold text-aura-navy">
+            {cotisationAnnee.statut === "EN_RETARD"
+              ? `Votre cotisation ${annee} (${formaterMontant(cotisationAnnee.montant)}) est en retard.`
+              : `Votre cotisation ${annee} (${formaterMontant(cotisationAnnee.montant)}) est en attente de paiement.`}
+          </p>
+          {cotisationAnnee.statut === "EN_RETARD" && (
+            <p className="mt-1">
+              Selon la Convention d&rsquo;adhésion, un défaut de paiement au-delà du délai de grâce peut entraîner la suspension des avantages
+              membres.
+            </p>
+          )}
+          {instructions && <p className="mt-1 whitespace-pre-line">{instructions}</p>}
+        </div>
+      )}
 
       {!membre ? (
         <p className="mt-6 text-black/60">
@@ -51,6 +92,18 @@ export default async function TableauDeBordPage() {
               Catégorie : {membre.categorie === "FONDATEUR" ? "Fondateur" : "Actif"} · Statut :{" "}
               {LIBELLES_STATUT_MEMBRE[membre.statut]}
             </p>
+            {categorie && (
+              <div className="mt-3 border-t border-black/10 pt-3">
+                <p className="text-sm text-black/60">
+                  Catégorie de cotisation : <span className="font-medium text-aura-navy">{categorie.libelle}</span>
+                </p>
+                <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-black/60">
+                  {categorie.avantages.map((a) => (
+                    <li key={a}>{a}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
             {membre.rolesCA.length > 0 && (
               <p className="mt-2 text-sm text-black/60">
                 Poste(s) au C.A. : {membre.rolesCA.map((r) => LIBELLES_POSTE[r.poste]).join(", ")}

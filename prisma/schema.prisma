@@ -43,11 +43,20 @@ enum StatutDemande {
   REFUSEE
 }
 
+// Structure de direction de L'AURA (plan d'action par dirigeant 2026-2030)
 enum PosteCA {
+  // Président(e) du conseil d'administration (PCA)
   PRESIDENT
+  PRESIDENT_COORDINATEUR
   VICE_PRESIDENT
   SECRETAIRE
   TRESORIER
+  CHARGE_AFFAIRES_ADMINISTRATIVES
+  DIRECTEUR_PARTENARIATS
+  DIRECTEUR_COMMUNICATIONS
+  CONSEILLER_NUMERIQUE
+  DIRECTEUR_AFFAIRES_VISUELLES
+  DIRECTEUR_AUDIOVISUEL
   ADMINISTRATEUR
 }
 
@@ -116,6 +125,13 @@ model Membre {
   organisation        String?
   demandeAdhesion     DemandeAdhesion?
 
+  // Lot D — confidentialité : ce que le membre accepte de partager
+  annuaireCourriel  Boolean @default(false)
+  annuaireTelephone Boolean @default(false)
+  annuaireProfil    Boolean @default(false)
+  conseilNomPublic  Boolean @default(false)
+  inscriptions      InscriptionEvenement[]
+
   rolesCA     RoleCA[]
   cotisations Cotisation[]
 
@@ -171,6 +187,8 @@ model Evenement {
 
   // Étape 4
   updatedAt DateTime @default(now()) @updatedAt
+
+  inscriptions InscriptionEvenement[]
 }
 
 model Article {
@@ -290,4 +308,17 @@ model Parametre {
   cle       String   @id
   valeur    String
   updatedAt DateTime @updatedAt
+}
+
+// Lot D — inscription d'un membre à un événement (« Je participe »)
+model InscriptionEvenement {
+  id          String    @id @default(cuid())
+  evenementId String
+  evenement   Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  membreId    String
+  membre      Membre    @relation(fields: [membreId], references: [id], onDelete: Cascade)
+  createdAt   DateTime  @default(now())
+
+  @@unique([evenementId, membreId])
+  @@index([membreId])
 }

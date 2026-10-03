@@ -20,7 +20,7 @@ export async function conseilActif() {
       poste: true,
       mandatDebut: true,
       mandatFin: true,
-      membre: { select: { id: true, prenom: true, nom: true } },
+      membre: { select: { id: true, prenom: true, nom: true, conseilNomPublic: true } },
     },
   });
   return roles.sort(

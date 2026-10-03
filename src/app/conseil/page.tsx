@@ -3,16 +3,15 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { WeavePattern } from "@/components/weave-pattern";
 import { conseilActif } from "@/lib/conseil";
-import { LIBELLES_POSTE } from "@/lib/contenu";
+import { DESCRIPTIONS_POSTE, LIBELLES_POSTE } from "@/lib/contenu";
 
 export const metadata: Metadata = {
   title: "Notre conseil",
-  description: "Les membres du conseil d'administration de L'AURA.",
+  description: "La structure de direction de L'AURA : conseil d'administration et bureau exécutif.",
 };
 
 export default async function ConseilPage() {
   await connection();
-  // Seuls le prénom, le nom et le poste sont exposés publiquement.
   const roles = await conseilActif();
 
   return (
@@ -23,8 +22,8 @@ export default async function ConseilPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">Gouvernance</p>
           <h1 className="font-display mt-4 text-4xl font-bold sm:text-5xl">Notre conseil d&rsquo;administration</h1>
           <p className="mx-auto mt-7 max-w-2xl text-lg text-white/70">
-            Élus par l&rsquo;assemblée des membres, les administrateurs veillent à la mission et à la bonne gouvernance de
-            L&rsquo;AURA.
+            Une structure de direction qui allie leadership institutionnel, ancrage bilatéral Canada-Québec-Afrique et neutralité
+            apolitique.
           </p>
         </div>
       </section>
@@ -38,10 +37,16 @@ export default async function ConseilPage() {
           <ul className="grid gap-x-10 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
             {roles.map((r) => (
               <li key={r.id} className="border-t-2 border-aura-navy py-6">
-                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-aura-gold">{LIBELLES_POSTE[r.poste]}</p>
-                <p className="font-display mt-2 text-xl font-bold text-aura-navy">
-                  {r.membre.prenom} {r.membre.nom}
-                </p>
+                <p className="text-xs font-semibold uppercase tracking-[0.15em] text-aura-gold-dark">{LIBELLES_POSTE[r.poste]}</p>
+                {/* Le nom n'est publié qu'avec l'accord du dirigeant (Charte de confidentialité, art. 3.1). */}
+                {r.membre.conseilNomPublic ? (
+                  <p className="font-display mt-2 text-xl font-bold text-aura-navy">
+                    {r.membre.prenom} {r.membre.nom}
+                  </p>
+                ) : (
+                  <p className="mt-2 text-sm italic text-black/50">Poste pourvu</p>
+                )}
+                {DESCRIPTIONS_POSTE[r.poste] && <p className="mt-2 text-sm text-black/60">{DESCRIPTIONS_POSTE[r.poste]}</p>}
               </li>
             ))}
           </ul>

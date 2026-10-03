@@ -9,7 +9,7 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
   if (!(await sessionAvec("evenements.gerer"))) return <AccesRefuse />;
   const { message } = await searchParams;
 
-  const evenements = await prisma.evenement.findMany({ orderBy: { dateDebut: "desc" } });
+  const evenements = await prisma.evenement.findMany({ orderBy: { dateDebut: "desc" }, include: { _count: { select: { inscriptions: true } } } });
   const maintenant = new Date();
 
   return (
@@ -43,6 +43,7 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
                   <p className="text-xs text-black/50">
                     {formaterDateHeure(e.dateDebut)}
                     {e.lieu ? ` · ${e.lieu}` : ""}
+                    {` · ${e._count.inscriptions} inscrit(s)`}
                   </p>
                 </div>
                 <Link

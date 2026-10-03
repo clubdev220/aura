@@ -127,3 +127,28 @@ export async function modifierProfilAction(
   revalidatePath("/membres", "layout");
   return { succes: "Votre profil a été mis à jour." };
 }
+
+export async function modifierConfidentialiteAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
+  const userId = await utilisateurConnecte();
+  const coche = (nom: string) => formData.get(nom) === "oui";
+  const membre = await prisma.membre.findUnique({
+    where: { userId },
+    select: { id: true, rolesCA: { where: { OR: [{ mandatFin: null }, { mandatFin: { gte: new Date() } }] }, select: { id: true } } },
+  });
+  if (!membre) return { erreur: "Aucun profil de membre n’est associé à ce compte." };
+
+  await prisma.membre.update({
+    where: { id: membre.id },
+    data: {
+      annuaireCourriel: coche("annuaireCourriel"),
+      annuaireTelephone: coche("annuaireTelephone"),
+      annuaireProfil: coche("annuaireProfil"),
+      // L'accord pour la page publique ne concerne que les membres du conseil.
+      conseilNomPublic: membre.rolesCA.length > 0 && coche("conseilNomPublic"),
+    },
+  });
+  revalidatePath("/membres/annuaire");
+  revalidatePath("/conseil");
+  revalidatePath("/membres/compte");
+  return { succes: "Vos choix de confidentialité ont été enregistrés." };
+}

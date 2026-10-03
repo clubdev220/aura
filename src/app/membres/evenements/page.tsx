@@ -3,6 +3,7 @@ import { EtatVide, Pastille } from "@/components/admin/ui";
 import { CarteEvenement } from "@/components/contenu/carte-evenement";
 import { sessionMembre, visibilitesAutorisees } from "@/lib/autorisation";
 import { prisma } from "@/lib/prisma";
+import { BoutonParticipation } from "./bouton-participation";
 
 export default async function EvenementsMembresPage() {
   const session = await sessionMembre();
@@ -14,6 +15,7 @@ export default async function EvenementsMembresPage() {
     prisma.evenement.findMany({
       where: { visibilite: { in: visibilites }, OR: [{ dateFin: { gte: maintenant } }, { dateFin: null, dateDebut: { gte: maintenant } }] },
       orderBy: { dateDebut: "asc" },
+      include: { _count: { select: { inscriptions: true } }, inscriptions: { where: { membre: { userId: session.user.id } }, select: { id: true } } },
     }),
     prisma.evenement.findMany({
       where: { visibilite: { in: visibilites }, OR: [{ dateFin: { lt: maintenant } }, { dateFin: null, dateDebut: { lt: maintenant } }] },
@@ -42,6 +44,9 @@ export default async function EvenementsMembresPage() {
                 </div>
               )}
               <CarteEvenement evenement={e} />
+              <div className="-mt-4 mb-8">
+                <BoutonParticipation evenementId={e.id} inscrit={e.inscriptions.length > 0} participants={e._count.inscriptions} />
+              </div>
             </div>
           ))}
         </div>

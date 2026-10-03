@@ -4,6 +4,8 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { FormulaireMotDePasse } from "./formulaire-mot-de-passe";
 import { FormulaireProfil } from "./formulaire-profil";
+import { FormulaireConfidentialite } from "./formulaire-confidentialite";
+import { filtreMandatActif } from "@/lib/conseil";
 
 export const metadata: Metadata = { title: "Mon compte" };
 
@@ -15,7 +17,18 @@ export default async function ComptePage() {
     where: { id: session.user.id },
     select: {
       email: true,
-      membre: { select: { prenom: true, nom: true, telephone: true } },
+      membre: {
+        select: {
+          prenom: true,
+          nom: true,
+          telephone: true,
+          annuaireCourriel: true,
+          annuaireTelephone: true,
+          annuaireProfil: true,
+          conseilNomPublic: true,
+          rolesCA: { where: filtreMandatActif(new Date()), select: { id: true } },
+        },
+      },
     },
   });
   if (!user) redirect("/connexion");
@@ -42,6 +55,21 @@ export default async function ComptePage() {
           )}
         </div>
       </section>
+
+      {user.membre && (
+        <section aria-labelledby="titre-confidentialite" className="mt-12 border-t-2 border-aura-navy pt-6">
+          <h2 id="titre-confidentialite" className="text-lg font-semibold text-aura-navy">
+            Confidentialité
+          </h2>
+          <p className="mt-1 text-sm text-black/60">
+            Par défaut, vos coordonnées ne sont visibles que de l&rsquo;administration. Choisissez ce que vous partagez avec les autres
+            membres.
+          </p>
+          <div className="mt-5">
+            <FormulaireConfidentialite choix={user.membre} estDirigeant={user.membre.rolesCA.length > 0} />
+          </div>
+        </section>
+      )}
 
       <section aria-labelledby="titre-mot-de-passe" className="mt-12 border-t-2 border-aura-navy pt-6">
         <h2 id="titre-mot-de-passe" className="text-lg font-semibold text-aura-navy">

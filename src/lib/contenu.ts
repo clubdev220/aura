@@ -12,15 +12,51 @@ export const LIBELLES_VISIBILITE: Record<Visibilite, string> = {
 };
 
 export const LIBELLES_POSTE: Record<PosteCA, string> = {
-  PRESIDENT: "Président(e)",
+  PRESIDENT: "Président(e) du conseil d'administration (PCA)",
+  PRESIDENT_COORDINATEUR: "Président(e) / Coordinateur(trice) général(e)",
   VICE_PRESIDENT: "Vice-président(e)",
-  SECRETAIRE: "Secrétaire",
-  TRESORIER: "Trésorier(ère)",
+  SECRETAIRE: "Secrétaire général(e)",
+  TRESORIER: "Trésorier(ère) général(e)",
+  CHARGE_AFFAIRES_ADMINISTRATIVES: "Chargé(e) aux affaires administratives et à l'organisation",
+  DIRECTEUR_PARTENARIATS: "Directeur(trice) des partenariats et du développement économique",
+  DIRECTEUR_COMMUNICATIONS: "Directeur(trice) des communications et des affaires culturelles",
+  CONSEILLER_NUMERIQUE: "Conseiller(ère) aux affaires stratégiques et au rayonnement numérique",
+  DIRECTEUR_AFFAIRES_VISUELLES: "Directeur(trice) des affaires visuelles et du patrimoine iconographique",
+  DIRECTEUR_AUDIOVISUEL: "Directeur(trice) des projets audiovisuels et de la diplomatie culturelle",
   ADMINISTRATEUR: "Administrateur(trice)",
 };
 
+/** Missions de chaque poste (plan d'action stratégique par dirigeant 2026-2030). */
+export const DESCRIPTIONS_POSTE: Record<PosteCA, string> = {
+  PRESIDENT: "Gouvernance et haute surveillance, diplomatie institutionnelle et validation des orientations stratégiques.",
+  PRESIDENT_COORDINATEUR: "Pilotage opérationnel global, exécution de la vision et représentation exécutive de l'organisation.",
+  VICE_PRESIDENT: "Soutien à la coordination, supervision transversale des projets et représentation régionale.",
+  SECRETAIRE: "Administration, procès-verbaux, registre des membres, communication interne et conformité légale.",
+  TRESORIER: "Gestion financière et budgétaire, transparence, levée de fonds et rapports financiers.",
+  CHARGE_AFFAIRES_ADMINISTRATIVES: "Logistique des événements, gestion des ressources et appui opérationnel aux délégations.",
+  DIRECTEUR_PARTENARIATS: "Carrefour d'import-export, missions et foires B2B, alliances avec les acteurs économiques.",
+  DIRECTEUR_COMMUNICATIONS: "Stratégie médiatique, diplomatie culturelle et rayonnement communautaire.",
+  CONSEILLER_NUMERIQUE: "Transformation numérique, veille stratégique et influence en ligne.",
+  DIRECTEUR_AFFAIRES_VISUELLES: "Identité visuelle et artistique, valorisation et archives iconographiques.",
+  DIRECTEUR_AUDIOVISUEL: "Production audiovisuelle, diplomatie par l'image et partenariats médias.",
+  ADMINISTRATEUR: "Membre du conseil d'administration.",
+};
+
 /** Ordre d'affichage des postes au conseil. */
-export const ORDRE_POSTES: PosteCA[] = ["PRESIDENT", "VICE_PRESIDENT", "SECRETAIRE", "TRESORIER", "ADMINISTRATEUR"];
+export const ORDRE_POSTES: PosteCA[] = [
+  "PRESIDENT",
+  "PRESIDENT_COORDINATEUR",
+  "VICE_PRESIDENT",
+  "SECRETAIRE",
+  "TRESORIER",
+  "CHARGE_AFFAIRES_ADMINISTRATIVES",
+  "DIRECTEUR_PARTENARIATS",
+  "DIRECTEUR_COMMUNICATIONS",
+  "CONSEILLER_NUMERIQUE",
+  "DIRECTEUR_AFFAIRES_VISUELLES",
+  "DIRECTEUR_AUDIOVISUEL",
+  "ADMINISTRATEUR",
+];
 
 /** Le plan d'action couvre 2026-2030 : l'année 1 correspond à 2026. */
 export const PLAN_PREMIERE_ANNEE = 2026;
