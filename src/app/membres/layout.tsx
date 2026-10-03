@@ -1,9 +1,24 @@
 import Link from "next/link";
 import { auth } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { ChangementObligatoire } from "./compte/changement-obligatoire";
 
 export default async function MembresLayout({ children }: LayoutProps<"/membres">) {
   const session = await auth();
   const isAdmin = session?.user.role === "ADMIN";
+
+  // Étape 3 : mot de passe temporaire à remplacer avant tout accès (lu en base, pas dans le JWT).
+  const doitChangerMotDePasse = session?.user.id
+    ? (await prisma.user.findUnique({ where: { id: session.user.id }, select: { doitChangerMotDePasse: true } }))
+        ?.doitChangerMotDePasse
+    : false;
+  if (doitChangerMotDePasse) {
+    return (
+      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 sm:py-12">
+        <ChangementObligatoire />
+      </div>
+    );
+  }
 
   return (
     <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12 md:flex-row md:gap-8">
@@ -20,6 +35,12 @@ export default async function MembresLayout({ children }: LayoutProps<"/membres"
             className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
           >
             Annuaire des membres
+          </Link>
+          <Link
+            href="/membres/compte"
+            className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-aura-navy hover:bg-black/5"
+          >
+            Mon compte
           </Link>
           {isAdmin && (
             <>

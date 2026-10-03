@@ -1,6 +1,13 @@
+import { connection } from "next/server";
 import { WeavePattern } from "@/components/weave-pattern";
+import { creerJetonFormulaire } from "@/lib/anti-robot";
+import { FormulaireContact } from "./formulaire-contact";
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  // Rendu à la demande : l'horodatage signé du formulaire doit dater de l'affichage.
+  await connection();
+  const jetonFormulaire = creerJetonFormulaire();
+
   return (
     <div>
       <section className="relative overflow-hidden bg-aura-navy py-24 text-white">
@@ -31,14 +38,18 @@ export default function ContactPage() {
           </div>
         </div>
 
-        <div className="mt-16 border border-black/10 p-10 text-center">
-          <p className="text-black/70">
-            Pour toute demande, écrivez-nous directement à{" "}
+        <div className="mt-16 border border-black/10 p-6 sm:p-10">
+          <h2 className="font-display text-2xl font-bold text-aura-navy">Écrivez-nous</h2>
+          <p className="mt-2 text-sm text-black/60">
+            Tous les champs sont obligatoires. Vous pouvez aussi nous écrire directement à{" "}
             <a href="mailto:info@laura-codeveloppement.org" className="font-semibold text-aura-navy underline">
               info@laura-codeveloppement.org
             </a>
-            . Un formulaire de contact en ligne sera ajouté prochainement.
+            .
           </p>
+          <div className="mt-8">
+            <FormulaireContact jetonFormulaire={jetonFormulaire} />
+          </div>
         </div>
       </section>
     </div>
