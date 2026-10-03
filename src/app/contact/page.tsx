@@ -26,7 +26,7 @@ export default async function ContactPage() {
         <div className="grid gap-x-10 sm:grid-cols-3">
           <div className="border-t-2 border-aura-navy pt-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-black/60">Courriel</p>
-            <p className="mt-2 font-medium text-aura-navy">info@laura-codeveloppement.org</p>
+            <p className="mt-2 font-medium text-aura-navy">contact@laura-ca.com</p>
           </div>
           <div className="border-t-2 border-aura-navy pt-5">
             <p className="text-xs font-semibold uppercase tracking-wide text-black/60">Siège social</p>
@@ -42,8 +42,8 @@ export default async function ContactPage() {
           <h2 className="font-display text-2xl font-bold text-aura-navy">Écrivez-nous</h2>
           <p className="mt-2 text-sm text-black/60">
             Tous les champs sont obligatoires. Vous pouvez aussi nous écrire directement à{" "}
-            <a href="mailto:info@laura-codeveloppement.org" className="font-semibold text-aura-navy underline">
-              info@laura-codeveloppement.org
+            <a href="mailto:contact@laura-ca.com" className="font-semibold text-aura-navy underline">
+              contact@laura-ca.com
             </a>
             .
           </p>

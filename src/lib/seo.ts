@@ -11,11 +11,11 @@ export const DESCRIPTION_SITE =
  * Lue depuis NEXT_PUBLIC_SITE_URL (ou AUTH_URL à défaut), avec un repli sur le domaine de l'association.
  */
 export function urlSite(): string {
-  const brute = process.env.NEXT_PUBLIC_SITE_URL || process.env.AUTH_URL || "https://laura-codeveloppement.org";
+  const brute = process.env.NEXT_PUBLIC_SITE_URL || process.env.AUTH_URL || "https://laura-ca.com";
   try {
     return new URL(brute).origin;
   } catch {
-    return "https://laura-codeveloppement.org";
+    return "https://laura-ca.com";
   }
 }
 

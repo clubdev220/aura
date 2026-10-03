@@ -68,10 +68,10 @@ export function SiteFooter() {
             <li className="flex min-w-0 items-start gap-2">
               <Mail size={16} className="mt-0.5 shrink-0" aria-hidden />
               <a
-                href="mailto:info@laura-codeveloppement.org"
+                href="mailto:contact@laura-ca.com"
                 className="break-all underline-offset-4 transition-colors hover:text-white hover:underline"
               >
-                info@laura-codeveloppement.org
+                contact@laura-ca.com
               </a>
             </li>
           </ul>
