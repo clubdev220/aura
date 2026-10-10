@@ -7,6 +7,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
+import { lireAdresse, validerAdresse } from "@/lib/adresse";
 import { exigerPermission } from "@/lib/autorisation";
 import type { EtatFormulaire } from "@/lib/contenu";
 import { estDernierAdministrateurActif, MESSAGE_COMPTE_EQUIPE, MESSAGE_DERNIER_ADMIN, peutGererCompte } from "@/lib/garde-fous";
@@ -28,8 +29,6 @@ const schemaMembre = z.object({
     .refine((v) => v === "" || /^[0-9+().\s-]{7,30}$/.test(v), "Numéro de téléphone invalide."),
   categorie: z.enum(["FONDATEUR", "ACTIF"], { error: "Catégorie invalide." }),
   statut: z.enum(["ACTIF", "SUSPENDU", "INACTIF"], { error: "Statut invalide." }),
-  ville: z.string().trim().max(100, "Ville trop longue."),
-  pays: z.string().trim().max(100, "Pays trop long."),
   organisation: z.string().trim().max(150, "Organisation trop longue."),
   // Absent du formulaire pour qui ne peut pas attribuer les rôles : le rôle actuel est alors conservé.
   role: z.enum(ROLES, { error: "Rôle invalide." }).optional(),
@@ -56,8 +55,6 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
     categorie: formData.get("categorie"),
     statut: formData.get("statut"),
     role: formData.get("role") ?? undefined,
-    ville: formData.get("ville") ?? "",
-    pays: formData.get("pays") ?? "",
     organisation: formData.get("organisation") ?? "",
   });
   if (!resultat.success) return { erreur: resultat.error.issues[0].message };
@@ -66,6 +63,10 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
   const membre = await prisma.membre.findUnique({ where: { id: id.data }, include: { user: { select: { id: true, role: true, email: true } } } });
   if (!membre) return { erreur: "Membre introuvable." };
   if (!peutGererCompte(session, membre.user.role)) return { erreur: MESSAGE_COMPTE_EQUIPE };
+
+  const adresseValidee = validerAdresse(lireAdresse(formData), { paysActuel: membre.pays });
+  if (!adresseValidee.ok) return { erreur: adresseValidee.erreur };
+  const adresse = adresseValidee.adresse;
 
   const peutChangerRole = aPermission(session.user.role, "membres.roles");
   const nouveauRole = peutChangerRole && d.role ? d.role : membre.user.role;
@@ -88,8 +89,7 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
           telephone: d.telephone || null,
           categorie: d.categorie,
           statut: d.statut,
-          ville: d.ville || null,
-          pays: d.pays || null,
+          ...adresse,
           organisation: d.organisation || null,
         },
       }),
@@ -113,6 +113,10 @@ export async function modifierMembreAction(_etat: EtatFormulaire, formData: Form
     d.email !== membre.user.email ? "courriel" : null,
     (d.telephone || null) !== membre.telephone ? "téléphone" : null,
     d.categorie !== membre.categorie ? "catégorie" : null,
+    // Seul le nom du champ est journalisé : l'adresse est une donnée personnelle.
+    (["adresseLigne1", "adresseLigne2", "ville", "region", "codePostal", "pays"] as const).some((c) => adresse[c] !== membre[c])
+      ? "adresse"
+      : null,
   ].filter(Boolean);
   if (champs.length > 0) await journaliser(session, "membre.modifie", cible, { champs: champs.join(", ") });
 

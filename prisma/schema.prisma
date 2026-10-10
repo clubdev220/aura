@@ -125,6 +125,13 @@ model Membre {
   organisation        String?
   demandeAdhesion     DemandeAdhesion?
 
+  // Adresse résidentielle (visible uniquement des gestionnaires, jamais dans l'annuaire).
+  // region : code de province pour le Canada (ex. « QC »), texte libre ailleurs.
+  adresseLigne1       String?
+  adresseLigne2       String?
+  region              String?
+  codePostal          String?
+
   // Lot D — confidentialité : ce que le membre accepte de partager
   annuaireCourriel  Boolean @default(false)
   annuaireTelephone Boolean @default(false)

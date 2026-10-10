@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
+import { ChampsAdresse } from "@/components/admin/champs-adresse";
 import { changerStatutMembreAction, creerMembreAction } from "./actions";
 
 export function FormulaireCreationMembre() {
@@ -32,6 +33,8 @@ export function FormulaireCreationMembre() {
         autoComplete="off"
         className="rounded-md border border-black/20 px-3 py-2"
       />
+      {/* La plupart des membres résident au Québec : Canada et Québec sont présélectionnés. */}
+      <ChampsAdresse idPrefixe="creation" valeurs={{ pays: "Canada", region: "QC" }} />
       {etat?.erreur && (
         <p role="alert" className="text-sm text-aura-red sm:col-span-2">
           {etat.erreur}

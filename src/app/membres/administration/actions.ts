@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { Prisma } from "@/generated/prisma/client";
+import { lireAdresse, validerAdresse } from "@/lib/adresse";
 import { prisma } from "@/lib/prisma";
 import { MESSAGE_ACCES_REFUSE, sessionAvec, type EtatFormulaire } from "@/lib/autorisation";
 import { estDernierAdministrateurActif, MESSAGE_COMPTE_EQUIPE, MESSAGE_DERNIER_ADMIN, peutGererCompte } from "@/lib/garde-fous";
@@ -45,6 +46,9 @@ export async function creerMembreAction(_etat: EtatFormulaire, formData: FormDat
 
   const { email, prenom, nom, categorie, motDePasse } = resultat.data;
 
+  const adresseValidee = validerAdresse(lireAdresse(formData), { ignorerSansAdresse: true });
+  if (!adresseValidee.ok) return { erreur: adresseValidee.erreur };
+
   const existant = await prisma.user.findFirst({
     where: { email: { equals: email, mode: "insensitive" } },
     select: { id: true },
@@ -62,7 +66,7 @@ export async function creerMembreAction(_etat: EtatFormulaire, formData: FormDat
         role: "MEMBRE",
         doitChangerMotDePasse: true,
         membre: {
-          create: { prenom, nom, categorie },
+          create: { prenom, nom, categorie, ...adresseValidee.adresse },
         },
       },
       select: { membre: { select: { id: true } } },

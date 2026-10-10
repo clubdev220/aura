@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { FormulaireAction } from "@/components/admin/formulaire-action";
+import { ChampsAdresse } from "@/components/admin/champs-adresse";
 import { AccesRefuse, CLASSE_CHAMP, CLASSE_LIBELLE, LienRetour } from "@/components/admin/ui";
 import { sessionAvec } from "@/lib/autorisation";
 import { peutGererCompte } from "@/lib/garde-fous";
@@ -96,18 +97,17 @@ export default async function ModifierMembrePage({ params }: PageProps<"/membres
             <option value="INACTIF">Ancien membre (accès bloqué)</option>
           </select>
         </div>
-        <div>
-          <label htmlFor="ville" className={CLASSE_LIBELLE}>
-            Ville <span className="font-normal text-black/50">(facultatif)</span>
-          </label>
-          <input id="ville" name="ville" maxLength={100} defaultValue={membre.ville ?? ""} className={CLASSE_CHAMP} />
-        </div>
-        <div>
-          <label htmlFor="pays" className={CLASSE_LIBELLE}>
-            Pays <span className="font-normal text-black/50">(facultatif)</span>
-          </label>
-          <input id="pays" name="pays" maxLength={100} defaultValue={membre.pays ?? ""} className={CLASSE_CHAMP} />
-        </div>
+        <ChampsAdresse
+          idPrefixe="modification"
+          valeurs={{
+            adresseLigne1: membre.adresseLigne1,
+            adresseLigne2: membre.adresseLigne2,
+            ville: membre.ville,
+            region: membre.region,
+            codePostal: membre.codePostal,
+            pays: membre.pays,
+          }}
+        />
         <div className="sm:col-span-2">
           <label htmlFor="organisation" className={CLASSE_LIBELLE}>
             Entreprise, profession ou organisation <span className="font-normal text-black/50">(facultatif)</span>
