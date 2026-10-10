@@ -2,12 +2,13 @@ import { headers } from "next/headers";
 
 /**
  * Adresse IP du client, pour la limitation des tentatives.
- * Derrière un proxy inverse (Nginx, Caddy…), celui-ci doit écraser X-Forwarded-For / X-Real-IP,
- * sinon la valeur peut être falsifiée par le client.
+ * On lit la DERNIÈRE entrée de X-Forwarded-For : c'est celle ajoutée par notre reverse proxy. Les entrées
+ * précédentes sont fournies par le client et peuvent être falsifiées pour contourner les limites.
+ * (Même règle que la connexion dans src/lib/auth.ts.)
  */
 export async function adresseIpClient() {
   const h = await headers();
-  const transmise = h.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const transmise = h.get("x-forwarded-for")?.split(",").at(-1)?.trim();
   return transmise || h.get("x-real-ip")?.trim() || "inconnue";
 }
 

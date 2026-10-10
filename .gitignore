@@ -72,3 +72,7 @@ AGENTS.md
 *.log
 *.tmp
 .cache/
+
+# Python (tests e2e)
+__pycache__/
+*.pyc
