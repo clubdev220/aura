@@ -23,6 +23,9 @@ export const LIBELLES_POSTE: Record<PosteCA, string> = {
   CONSEILLER_NUMERIQUE: "Conseiller(ère) aux affaires stratégiques et au rayonnement numérique",
   DIRECTEUR_AFFAIRES_VISUELLES: "Directeur(trice) des affaires visuelles et du patrimoine iconographique",
   DIRECTEUR_AUDIOVISUEL: "Directeur(trice) des projets audiovisuels et de la diplomatie culturelle",
+  DIRECTEUR_SCIENTIFIQUE: "Directeur(trice) scientifique et du contenu thématique",
+  DIRECTEUR_INGENIERIE_FINANCIERE: "Directeur(trice) de l'ingénierie financière et des levées de fonds",
+  PLANIFICATION_LOGISTIQUE_INTERNE: "Planification de la logistique interne",
   ADMINISTRATEUR: "Administrateur(trice)",
 };
 
@@ -39,6 +42,9 @@ export const DESCRIPTIONS_POSTE: Record<PosteCA, string> = {
   CONSEILLER_NUMERIQUE: "Transformation numérique, veille stratégique et influence en ligne.",
   DIRECTEUR_AFFAIRES_VISUELLES: "Identité visuelle et artistique, valorisation et archives iconographiques.",
   DIRECTEUR_AUDIOVISUEL: "Production audiovisuelle, diplomatie par l'image et partenariats médias.",
+  DIRECTEUR_SCIENTIFIQUE: "Orientation scientifique et éditoriale, conception des contenus des forums et colloques, liens avec le milieu universitaire et les chercheurs.",
+  DIRECTEUR_INGENIERIE_FINANCIERE: "Montage financier des projets, recherche de subventions et de partenaires financiers, stratégie de levées de fonds et suivi des financements.",
+  PLANIFICATION_LOGISTIQUE_INTERNE: "Gestion de la vie associative courante et soutien administratif opérationnel aux comités.",
   ADMINISTRATEUR: "Membre du conseil d'administration.",
 };
 
@@ -55,6 +61,9 @@ export const ORDRE_POSTES: PosteCA[] = [
   "CONSEILLER_NUMERIQUE",
   "DIRECTEUR_AFFAIRES_VISUELLES",
   "DIRECTEUR_AUDIOVISUEL",
+  "DIRECTEUR_SCIENTIFIQUE",
+  "PLANIFICATION_LOGISTIQUE_INTERNE",
+  "DIRECTEUR_INGENIERIE_FINANCIERE",
   "ADMINISTRATEUR",
 ];
 
