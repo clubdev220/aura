@@ -1,4 +1,4 @@
-﻿export type Fondateur = {
+export type Fondateur = {
   slug: string;
   prenom: string;
   nom: string;
@@ -50,6 +50,20 @@ export const FONDATEURS: Fondateur[] = [
     ],
     citation:
       "Un leadership véritable ne se mesure pas seulement aux décisions prises, mais à la confiance bâtie et à l'avenir rendu possible pour les autres.",
+  },
+  {
+    slug: "gerard-goussa",
+    prenom: "Gérard",
+    nom: "Goussa",
+    poste: "Président",
+    photo: "/images/fondateurs/gerard-goussa.webp",
+    resume:
+      "Fondateur et président de L'AURA, Gérard Goussa œuvre à la promotion de l'excellence et au renforcement des liens entre l'Afrique et le Canada.",
+    bio: [
+      "Gérard Goussa préside L'AURA, qui a pour mission la promotion de l'excellence, de la coopération et du rayonnement des diasporas entre l'Afrique et le Canada.",
+    ],
+    citation:
+      "L'union de nos talents est la clé de notre épanouissement collectif.",
   },
   {
     slug: "manuella-ouedraogo",
@@ -165,21 +179,6 @@ export const FONDATEURS: Fondateur[] = [
       "La rigueur dans l'action et la force de l'engagement collectif sont les fondations des projets qui durent.",
   },
   {
-    slug: "gael-ouedraogo",
-    prenom: "Gaël",
-    nom: "Ouedraogo",
-    poste: "Chargé des affaires administratives, de l'organisation et de la logistique",
-    photo: "/images/fondateurs/gael-ouedraogo.webp",
-    resume:
-      "Professionnel de la santé et de la sécurité dans les secteurs minier et industriel, Gaël OUÉDRAOGO s'appuie sur son expertise en environnement, en amélioration continue et en gestion des urgences. Cofondateur de L'AURA, il contribue à l'organisation et à la planification des activités au service de la coopération entre l'Afrique et le Canada.",
-    bio: [
-      "Professionnel de la santé et sécurité opérant dans le secteur minier et industriel depuis 2024, Gaël est titulaire d'une maîtrise en environnement, santé et gestion des catastrophes de l'Université de Montréal et d'un baccalauréat en industries chimiques et agroalimentaires de l'Université Cheikh-Anta-Diop de Dakar. Il déploie son expertise dans l'optimisation des pratiques, l'amélioration continue et les mesures d'urgence.",
-      "Reconnu pour son esprit d'initiative, il est très actif au sein de sa communauté burkinabè ; il dirige des associations au Canada et est cofondateur de L'AURA, une OBNL qui prône l'excellence et la coopération entre l'Afrique et le Canada.",
-    ],
-    citation:
-      "La rigueur dans l'action et la force de l'engagement collectif sont les fondations des projets qui durent.",
-  },
-  {
     slug: "david-ouangrawa",
     prenom: "David Modeste",
     nom: "Ouangrawa",
@@ -198,6 +197,7 @@ export const FONDATEURS: Fondateur[] = [
       "La rigueur dans l'action et la force de l'engagement collectif sont les fondations des projets qui durent.",
   },
 ];
+
 
 export function trouverFondateur(slug: string): Fondateur | undefined {
   return FONDATEURS.find((f) => f.slug === slug);
