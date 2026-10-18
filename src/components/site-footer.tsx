@@ -10,6 +10,7 @@ const colonnes = [
       { href: "/mission", label: "Mission & objectifs" },
       { href: "/plan-action", label: "Plan d'action 2026-2030" },
       { href: "/conseil", label: "Notre conseil" },
+      { href: "/fondateurs", label: "Nos fondateurs" },
     ],
   },
   {

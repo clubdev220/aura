@@ -16,3 +16,9 @@ autrement (la photo du Château Frontenac a été recadrée au format 4:3, centr
 
 Les noms des photographes figurent sur chaque page Pexels ci-dessus ; pensez à les ajouter ici
 si l'association souhaite les créditer nominativement.
+
+## Portraits des fondateurs
+
+Photos des membres fondateurs affichés sur `/fondateurs` (dossier `fondateurs/`), fournies par
+L'AURA et publiées avec l'accord des personnes concernées (Charte de confidentialité, art. 3.1).
+Redimensionnées et converties en WebP.
