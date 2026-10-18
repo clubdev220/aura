@@ -11,6 +11,22 @@ export type Fondateur = {
 
 export const FONDATEURS: Fondateur[] = [
   {
+    slug: "flora-zongo",
+    prenom: "WEND-NÈYELLÉ FLORA INES",
+    nom: "ZONGO",
+    poste: "Présidente du conseil d'administration",
+    photo: "/images/fondateurs/flora-zongo.webp",
+    resume:
+      "Juriste en droit des affaires et candidate à la maîtrise à l'Université de Montréal, WEND-NÈYELLÉ FLORA INES ZONGO s'intéresse à la gouvernance, au leadership et à la transformation des organisations. Présidente du Conseil d'administration de L'AURA, elle met sa rigueur juridique et sa vision stratégique au service d'une organisation responsable et tournée vers l'avenir.",
+    bio: [
+      "Juriste spécialisée en droit des affaires et candidate à la maîtrise à l'Université de Montréal, Flora Inès Wend-Nèyellé Zongo est passionnée par les enjeux de gouvernance, de leadership et de transformation stratégique des organisations.",
+      "Reconnue pour sa rigueur et son engagement académique et social, elle s'est illustrée en recevant le prestigieux Prix du juge en chef de la Cour suprême du Canada. Coordinatrice d'un laboratoire de leadership, elle pilote des initiatives axées sur la gouvernance et la prise de décision stratégique au sein d'un organisme à but non lucratif, et maîtrise le droit des affaires appliqué à la structuration, à la conformité et à la pérennité des organisations.",
+      "En tant que présidente du Conseil d'administration, elle apporte à L'AURA une vision stratégique et rigoureuse visant à garantir une gouvernance éthique et efficace. Son ambition est d'utiliser le cadre juridique et le leadership stratégique comme des leviers pour bâtir un avenir durable fondé sur la coopération, le partage de compétences et la valorisation des talents entre le Canada et l'Afrique.",
+    ],
+    citation:
+      "Un leadership véritable ne se mesure pas seulement aux décisions prises, mais à la confiance bâtie et à l'avenir rendu possible pour les autres.",
+  },
+  {
     slug: "adama-goussa",
     prenom: "Adama Gérard",
     nom: "Goussa",
@@ -34,36 +50,6 @@ export const FONDATEURS: Fondateur[] = [
     ],
     citation:
       "Le véritable développement commence lorsque les talents se rencontrent, les idées se partagent et les communautés avancent ensemble.",
-  },
-  {
-    slug: "flora-zongo",
-    prenom: "WEND-NÈYELLÉ FLORA INES",
-    nom: "ZONGO",
-    poste: "Présidente du conseil d'administration",
-    photo: "/images/fondateurs/flora-zongo.webp",
-    resume:
-      "Juriste en droit des affaires et candidate à la maîtrise à l'Université de Montréal, WEND-NÈYELLÉ FLORA INES ZONGO s'intéresse à la gouvernance, au leadership et à la transformation des organisations. Présidente du Conseil d'administration de L'AURA, elle met sa rigueur juridique et sa vision stratégique au service d'une organisation responsable et tournée vers l'avenir.",
-    bio: [
-      "Juriste spécialisée en droit des affaires et candidate à la maîtrise à l'Université de Montréal, Flora Inès Wend-Nèyellé Zongo est passionnée par les enjeux de gouvernance, de leadership et de transformation stratégique des organisations.",
-      "Reconnue pour sa rigueur et son engagement académique et social, elle s'est illustrée en recevant le prestigieux Prix du juge en chef de la Cour suprême du Canada. Coordinatrice d'un laboratoire de leadership, elle pilote des initiatives axées sur la gouvernance et la prise de décision stratégique au sein d'un organisme à but non lucratif, et maîtrise le droit des affaires appliqué à la structuration, à la conformité et à la pérennité des organisations.",
-      "En tant que présidente du Conseil d'administration, elle apporte à L'AURA une vision stratégique et rigoureuse visant à garantir une gouvernance éthique et efficace. Son ambition est d'utiliser le cadre juridique et le leadership stratégique comme des leviers pour bâtir un avenir durable fondé sur la coopération, le partage de compétences et la valorisation des talents entre le Canada et l'Afrique.",
-    ],
-    citation:
-      "Un leadership véritable ne se mesure pas seulement aux décisions prises, mais à la confiance bâtie et à l'avenir rendu possible pour les autres.",
-  },
-  {
-    slug: "gerard-goussa",
-    prenom: "Gérard",
-    nom: "Goussa",
-    poste: "Président",
-    photo: "/images/fondateurs/gerard-goussa.webp",
-    resume:
-      "Fondateur et président de L'AURA, Gérard Goussa œuvre à la promotion de l'excellence et au renforcement des liens entre l'Afrique et le Canada.",
-    bio: [
-      "Gérard Goussa préside L'AURA, qui a pour mission la promotion de l'excellence, de la coopération et du rayonnement des diasporas entre l'Afrique et le Canada.",
-    ],
-    citation:
-      "L'union de nos talents est la clé de notre épanouissement collectif.",
   },
   {
     slug: "manuella-ouedraogo",
