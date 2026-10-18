@@ -6,7 +6,7 @@ import { WeavePattern } from "@/components/weave-pattern";
 export const metadata = metadataPage({
   titre: "Qui sommes-nous",
   description:
-    "L'AURA — Transition Partenariale : organisation à but non lucratif, apolitique et d'utilité publique basée au Québec. Nos valeurs et notre gouvernance.",
+    "L'AURA - Transition Partenariale : organisation à but non lucratif, apolitique et d'utilité publique basée au Québec. Nos valeurs et notre gouvernance.",
   chemin: "/a-propos",
 });
 
@@ -57,9 +57,17 @@ export default function AProposPage() {
           Une organisation à but non lucratif, apolitique et d&rsquo;utilité publique
         </h1>
         <p className="mx-auto mt-7 max-w-2xl text-lg text-white/70">
-          L&rsquo;AURA — Transition Partenariale est incorporée au Canada, siège social au Québec, et
+          L&rsquo;AURA - Transition Partenariale est incorporée au Canada, siège social au Québec, et
           dédiée au rayonnement économique, culturel et sportif entre le Canada et l&rsquo;Afrique.
         </p>
+        <div className="mt-9">
+          <Link
+            href="/fondateurs"
+            className="inline-block border-2 border-aura-gold bg-aura-gold px-6 py-3 text-xs font-semibold uppercase tracking-wide text-aura-navy transition-colors hover:bg-transparent hover:text-aura-gold"
+          >
+            Découvrir nos fondateurs
+          </Link>
+        </div>
       </PhotoHero>
 
       <section className="mx-auto max-w-5xl px-6 py-24">
@@ -97,7 +105,7 @@ export default function AProposPage() {
             {g.lien && (
               <Link
                 href={g.lien.href}
-                className="mt-3 inline-block text-sm font-medium text-aura-navy underline underline-offset-4 hover:text-aura-red"
+                className="mt-3 inline-block text-sm font-medium text-aura-navy underline underline-offset-4 hover:text-black/60"
               >
                 {g.lien.label}
               </Link>
