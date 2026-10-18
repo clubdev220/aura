@@ -3,6 +3,7 @@ export type NavLink = { href: string; label: string };
 export const navLinks: NavLink[] = [
   { href: "/", label: "Accueil" },
   { href: "/a-propos", label: "Qui sommes-nous" },
+  { href: "/fondateurs", label: "Fondateurs" },
   { href: "/mission", label: "Mission & objectifs" },
   { href: "/plan-action", label: "Plan d'action" },
   { href: "/actualites", label: "Actualités" },

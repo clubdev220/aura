@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { metadataPage } from "@/lib/seo";
 import { PhotoHero } from "@/components/photo-hero";
 import { WeavePattern } from "@/components/weave-pattern";
@@ -28,10 +29,11 @@ const valeurs = [
   },
 ];
 
-const gouvernance = [
+const gouvernance: { titre: string; texte: string; lien?: { href: string; label: string } }[] = [
   {
     titre: "Membres Fondateurs et Actifs",
     texte: "Une catégorie unique de membres, formée d'une équipe initiale de 11 personnes.",
+    lien: { href: "/fondateurs", label: "Découvrir nos fondateurs" },
   },
   {
     titre: "Conseil d'administration",
@@ -90,8 +92,16 @@ export default function AProposPage() {
           <div className="grid gap-10 sm:grid-cols-3">
             {gouvernance.map((g) => (
               <div key={g.titre} className="border-t-2 border-aura-navy pt-5">
-                <h3 className="font-semibold text-aura-navy">{g.titre}</h3>
-                <p className="mt-2 text-sm text-black/60">{g.texte}</p>
+            <h3 className="font-semibold text-aura-navy">{g.titre}</h3>
+            <p className="mt-2 text-sm text-black/60">{g.texte}</p>
+            {g.lien && (
+              <Link
+                href={g.lien.href}
+                className="mt-3 inline-block text-sm font-medium text-aura-navy underline underline-offset-4 hover:text-aura-red"
+              >
+                {g.lien.label}
+              </Link>
+            )}
               </div>
             ))}
           </div>
