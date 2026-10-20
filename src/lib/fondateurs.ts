@@ -15,7 +15,7 @@ export const FONDATEURS: Fondateur[] = [
     prenom: "WEND-NÈYELLÉ FLORA INES",
     nom: "ZONGO",
     poste: "Présidente du conseil d'administration",
-    photo: "/images/fondateurs/flora-zongo.webp",
+    photo: "/images/personnes.jpg",
     resume:
       "Juriste en droit des affaires et candidate à la maîtrise à l'Université de Montréal, WEND-NÈYELLÉ FLORA INES ZONGO s'intéresse à la gouvernance, au leadership et à la transformation des organisations. Présidente du Conseil d'administration de L'AURA, elle met sa rigueur juridique et sa vision stratégique au service d'une organisation responsable et tournée vers l'avenir.",
     bio: [
@@ -56,7 +56,7 @@ export const FONDATEURS: Fondateur[] = [
     prenom: "Josée Manuella",
     nom: "Ouedraogo",
     poste: "Vice-présidente",
-    photo: "/images/fondateurs/manuella-ouedraogo.webp",
+    photo: "/images/lien.jpg",
     resume:
       "Ingénieure en systèmes d'information, Josée Manuella OUEDRAOGO s'intéresse au numérique, à l'innovation et aux initiatives qui ouvrent de nouvelles perspectives à la jeunesse. En tant que vice-présidente de L'AURA, elle contribue à rapprocher les talents et les opportunités entre le Canada et l'Afrique pour construire un avenir plus inclusif.",
     bio: [
