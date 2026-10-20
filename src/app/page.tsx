@@ -121,7 +121,7 @@ export default function HomePage() {
         <div className="grid gap-1 sm:grid-cols-2">
           <div className="relative aspect-[4/3] overflow-hidden">
             <Image
-              src="/images/poignee-de-main-partenaires.webp"
+              src="/images/personnes.jpg"
               alt="Poignée de main entre deux partenaires en Afrique"
               fill
               sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
@@ -130,7 +130,7 @@ export default function HomePage() {
           </div>
           <div className="relative aspect-[4/3] overflow-hidden">
             <Image
-              src="/images/tissus-africains.webp"
+              src="/images/lien.jpg"
               alt="Tissus traditionnels africains aux motifs colorés"
               fill
               sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
