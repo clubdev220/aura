@@ -34,7 +34,7 @@ const annees = [
   {
     numero: "03",
     titre: "Commerce bilatéral, import-export et foires commerciales",
-    image: "/images/entrepreneuriat.jpg",
+    image: "/images/entreprenariat.jpg",
     items: [
       "Carrefour d'Import-Export L'AURA",
       "Missions d'Affaires Croisées",
