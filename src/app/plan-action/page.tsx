@@ -1,5 +1,6 @@
 import { metadataPage } from "@/lib/seo";
 import { PhotoHero } from "@/components/photo-hero";
+import Image from "next/image";
 
 export const metadata = metadataPage({
   titre: "Plan d'action 2026-2030",
@@ -12,6 +13,7 @@ const annees = [
   {
     numero: "01",
     titre: "Implantation, lancement officiel et institutionnalisation",
+    image: "/images/implantation.jpg",
     items: [
       "Sommet Binational du Codéveloppement Canado-Africain (SBCCA) à Montréal",
       "Prix d'Excellence du Premier Ministre (duos de créateurs/entrepreneurs Canada-Afrique)",
@@ -22,6 +24,7 @@ const annees = [
   {
     numero: "02",
     titre: "Éloquence, dialogue interculturel et diplomatie de la parole",
+    image: "/images/eloquence.jpg",
     items: [
       "Concours d'Art Oratoire (Canada - Afrique Francophone)",
       "Réseau des Professeurs et Chercheurs Immigrants",
@@ -31,6 +34,7 @@ const annees = [
   {
     numero: "03",
     titre: "Commerce bilatéral, import-export et foires commerciales",
+    image: "/images/entrepreneuriat.jpg",
     items: [
       "Carrefour d'Import-Export L'AURA",
       "Missions d'Affaires Croisées",
@@ -40,6 +44,7 @@ const annees = [
   {
     numero: "04",
     titre: "Diplomatie opérationnelle et expansion des activités en Afrique",
+    image: "/images/cooperation.jpg",
     items: [
       "Renforcement des Antennes Internationales en Afrique",
       "Chaires de Coopération Académique",
@@ -49,6 +54,7 @@ const annees = [
   {
     numero: "05",
     titre: "Bilan quinquennal, célébration et pérennisation",
+    image: "/images/perenisation.jpg",
     items: [
       "Bilan d'Impact Quinquennal",
       "Grand Gala du 5e Anniversaire",
@@ -77,24 +83,48 @@ export default function PlanActionPage() {
         </p>
       </PhotoHero>
 
-      <section className="mx-auto max-w-4xl px-6 py-24">
-        <div className="space-y-16">
+      <section className="mx-auto max-w-5xl px-6 py-24">
+        <div className="space-y-12">
           {annees.map((annee) => (
-            <div key={annee.numero} className="grid gap-6 border-t border-black/10 pt-12 first:border-0 first:pt-0 sm:grid-cols-[6rem_1fr]">
-              <span aria-hidden className="font-display text-6xl font-bold text-aura-gold/60">{annee.numero}</span>
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-black/60">Année {annee.numero}</p>
-                <h2 className="font-display mt-1 text-2xl font-bold text-aura-navy">{annee.titre}</h2>
-                <ul className="mt-6 space-y-3">
-                  {annee.items.map((item) => (
-                    <li key={item} className="flex gap-3 text-sm text-black/70">
-                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-aura-gold" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
+            <article
+              key={annee.numero}
+              className="overflow-hidden rounded-lg border border-black/10 bg-white shadow-sm"
+            >
+              <div className="grid gap-0 md:grid-cols-[1.2fr_1.8fr]">
+                <div className="relative h-64 md:h-full">
+                  <Image
+                    src={annee.image}
+                    alt={annee.titre}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 768px) 100vw, 40vw"
+                  />
+                </div>
+                <div className="p-8 sm:p-10">
+                  <div className="flex items-start gap-4">
+                    <span aria-hidden className="font-display text-5xl font-bold text-aura-gold/70 sm:text-6xl">
+                      {annee.numero}
+                    </span>
+                    <div className="flex-1">
+                      <p className="text-xs font-semibold uppercase tracking-wide text-black/60">
+                        Année {annee.numero}
+                      </p>
+                      <h2 className="font-display mt-2 text-2xl font-bold text-aura-navy sm:text-3xl">
+                        {annee.titre}
+                      </h2>
+                    </div>
+                  </div>
+                  <ul className="mt-8 space-y-4">
+                    {annee.items.map((item) => (
+                      <li key={item} className="flex gap-3 text-sm leading-relaxed text-black/75">
+                        <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-aura-gold" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
-            </div>
+            </article>
           ))}
         </div>
       </section>
