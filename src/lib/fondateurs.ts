@@ -1,4 +1,4 @@
-﻿export type Fondateur = {
+export type Fondateur = {
   slug: string;
   prenom: string;
   nom: string;
@@ -10,6 +10,22 @@
 };
 
 export const FONDATEURS: Fondateur[] = [
+  {
+    slug: "flora-zongo",
+    prenom: "WEND-NÈYELLÉ FLORA INES",
+    nom: "ZONGO",
+    poste: "Présidente du conseil d'administration",
+    photo: "/images/fondateurs/flora-zongo.webp",
+    resume:
+      "Juriste en droit des affaires et candidate à la maîtrise à l'Université de Montréal, WEND-NÈYELLÉ FLORA INES ZONGO s'intéresse à la gouvernance, au leadership et à la transformation des organisations. Présidente du Conseil d'administration de L'AURA, elle met sa rigueur juridique et sa vision stratégique au service d'une organisation responsable et tournée vers l'avenir.",
+    bio: [
+      "Juriste spécialisée en droit des affaires et candidate à la maîtrise à l'Université de Montréal, Flora Inès Wend-Nèyellé Zongo est passionnée par les enjeux de gouvernance, de leadership et de transformation stratégique des organisations.",
+      "Reconnue pour sa rigueur et son engagement académique et social, elle s'est illustrée en recevant le prestigieux Prix du juge en chef de la Cour suprême du Canada. Coordinatrice d'un laboratoire de leadership, elle pilote des initiatives axées sur la gouvernance et la prise de décision stratégique au sein d'un organisme à but non lucratif, et maîtrise le droit des affaires appliqué à la structuration, à la conformité et à la pérennité des organisations.",
+      "En tant que présidente du Conseil d'administration, elle apporte à L'AURA une vision stratégique et rigoureuse visant à garantir une gouvernance éthique et efficace. Son ambition est d'utiliser le cadre juridique et le leadership stratégique comme des leviers pour bâtir un avenir durable fondé sur la coopération, le partage de compétences et la valorisation des talents entre le Canada et l'Afrique.",
+    ],
+    citation:
+      "Un leadership véritable ne se mesure pas seulement aux décisions prises, mais à la confiance bâtie et à l'avenir rendu possible pour les autres.",
+  },
   {
     slug: "adama-goussa",
     prenom: "Adama Gérard",
@@ -34,22 +50,6 @@ export const FONDATEURS: Fondateur[] = [
     ],
     citation:
       "Le véritable développement commence lorsque les talents se rencontrent, les idées se partagent et les communautés avancent ensemble.",
-  },
-  {
-    slug: "flora-zongo",
-    prenom: "WEND-NÈYELLÉ FLORA INES",
-    nom: "ZONGO",
-    poste: "Présidente du conseil d'administration",
-    photo: "/images/fondateurs/flora-zongo.webp",
-    resume:
-      "Juriste en droit des affaires et candidate à la maîtrise à l'Université de Montréal, WEND-NÈYELLÉ FLORA INES ZONGO s'intéresse à la gouvernance, au leadership et à la transformation des organisations. Présidente du Conseil d'administration de L'AURA, elle met sa rigueur juridique et sa vision stratégique au service d'une organisation responsable et tournée vers l'avenir.",
-    bio: [
-      "Juriste spécialisée en droit des affaires et candidate à la maîtrise à l'Université de Montréal, Flora Inès Wend-Nèyellé Zongo est passionnée par les enjeux de gouvernance, de leadership et de transformation stratégique des organisations.",
-      "Reconnue pour sa rigueur et son engagement académique et social, elle s'est illustrée en recevant le prestigieux Prix du juge en chef de la Cour suprême du Canada. Coordinatrice d'un laboratoire de leadership, elle pilote des initiatives axées sur la gouvernance et la prise de décision stratégique au sein d'un organisme à but non lucratif, et maîtrise le droit des affaires appliqué à la structuration, à la conformité et à la pérennité des organisations.",
-      "En tant que présidente du Conseil d'administration, elle apporte à L'AURA une vision stratégique et rigoureuse visant à garantir une gouvernance éthique et efficace. Son ambition est d'utiliser le cadre juridique et le leadership stratégique comme des leviers pour bâtir un avenir durable fondé sur la coopération, le partage de compétences et la valorisation des talents entre le Canada et l'Afrique.",
-    ],
-    citation:
-      "Un leadership véritable ne se mesure pas seulement aux décisions prises, mais à la confiance bâtie et à l'avenir rendu possible pour les autres.",
   },
   {
     slug: "manuella-ouedraogo",
@@ -165,21 +165,6 @@ export const FONDATEURS: Fondateur[] = [
       "La rigueur dans l'action et la force de l'engagement collectif sont les fondations des projets qui durent.",
   },
   {
-    slug: "gael-ouedraogo",
-    prenom: "Gaël",
-    nom: "Ouedraogo",
-    poste: "Chargé des affaires administratives, de l'organisation et de la logistique",
-    photo: "/images/fondateurs/gael-ouedraogo.webp",
-    resume:
-      "Professionnel de la santé et de la sécurité dans les secteurs minier et industriel, Gaël OUÉDRAOGO s'appuie sur son expertise en environnement, en amélioration continue et en gestion des urgences. Cofondateur de L'AURA, il contribue à l'organisation et à la planification des activités au service de la coopération entre l'Afrique et le Canada.",
-    bio: [
-      "Professionnel de la santé et sécurité opérant dans le secteur minier et industriel depuis 2024, Gaël est titulaire d'une maîtrise en environnement, santé et gestion des catastrophes de l'Université de Montréal et d'un baccalauréat en industries chimiques et agroalimentaires de l'Université Cheikh-Anta-Diop de Dakar. Il déploie son expertise dans l'optimisation des pratiques, l'amélioration continue et les mesures d'urgence.",
-      "Reconnu pour son esprit d'initiative, il est très actif au sein de sa communauté burkinabè ; il dirige des associations au Canada et est cofondateur de L'AURA, une OBNL qui prône l'excellence et la coopération entre l'Afrique et le Canada.",
-    ],
-    citation:
-      "La rigueur dans l'action et la force de l'engagement collectif sont les fondations des projets qui durent.",
-  },
-  {
     slug: "david-ouangrawa",
     prenom: "David Modeste",
     nom: "Ouangrawa",
@@ -198,6 +183,7 @@ export const FONDATEURS: Fondateur[] = [
       "La rigueur dans l'action et la force de l'engagement collectif sont les fondations des projets qui durent.",
   },
 ];
+
 
 export function trouverFondateur(slug: string): Fondateur | undefined {
   return FONDATEURS.find((f) => f.slug === slug);

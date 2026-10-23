@@ -66,7 +66,7 @@ export default function MissionPage() {
   return (
     <div>
       <PhotoHero
-        src="/images/poignee-de-main-partenaires.webp"
+        src="/images/personnes.jpg"
         alt="Poignée de main entre deux partenaires en Afrique"
       >
         <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold">Notre mission</p>
