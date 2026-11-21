@@ -1,41 +1,65 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
+import {
+  ArrowRight,
+  Briefcase,
+  Globe2,
+  GraduationCap,
+  Handshake,
+  Leaf,
+  Palette,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react";
 import { WeavePattern } from "@/components/weave-pattern";
+import { Reveal, RevealItem, TimelineLine } from "@/components/reveal";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const axes = [
+type Axe = {
+  titre: string;
+  texte: string;
+  Icon: LucideIcon;
+};
+
+const axes: Axe[] = [
   {
     titre: "Rapprochement et dialogue international",
     texte: "Favoriser les échanges culturels, scientifiques et communautaires.",
+    Icon: Handshake,
   },
   {
     titre: "Forums économiques & transfert de connaissances",
     texte: "Foires commerciales, ateliers et délégations bilatérales pour l'accès aux marchés.",
+    Icon: Briefcase,
   },
   {
     titre: "Soutien à l'intégration académique",
     texte: "Accompagnement des étudiants internationaux et des professeurs immigrants.",
+    Icon: GraduationCap,
   },
   {
     titre: "Leadership culturel",
     texte: "Valorisation d'initiatives exemplaires comme Miss Saguenay-Lac-Saint-Jean.",
+    Icon: Palette,
   },
   {
     titre: "Intégration par le sport",
     texte: "Santé et vivre-ensemble, notamment via la Coupe d'Afrique des Nations montréalaise.",
+    Icon: Trophy,
   },
   {
     titre: "Développement durable",
     texte: "Initiatives éco-citoyennes au sein des projets communautaires.",
+    Icon: Leaf,
   },
   {
     titre: "Représentations à l'international",
     texte: "Bureaux, antennes et comités de liaison dans différents pays d'Afrique.",
+    Icon: Globe2,
   },
 ];
 
@@ -118,59 +142,172 @@ export default function HomePage() {
 
       {/* PONT VISUEL CANADA-AFRIQUE */}
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="grid gap-1 sm:grid-cols-2">
-          <div className="relative aspect-[4/3] overflow-hidden">
-            <Image
-              src="/images/personnes.jpg"
-              alt="Poignée de main entre deux partenaires en Afrique"
-              fill
-              sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
-              className="object-cover grayscale transition duration-500 hover:grayscale-0"
-            />
-          </div>
-          <div className="relative aspect-[4/3] overflow-hidden">
-            <Image
-              src="/images/lien.jpg"
-              alt="Tissus traditionnels africains aux motifs colorés"
-              fill
-              sizes="(min-width: 1152px) 550px, (min-width: 640px) 50vw, 100vw"
-              className="object-cover grayscale transition duration-500 hover:grayscale-0"
-            />
-          </div>
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <Reveal delay={0}>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-aura-maple-dark">
+              Le pont Canada – Afrique
+            </p>
+            <h2 className="font-display mt-3 text-3xl font-bold leading-tight text-aura-ink sm:text-4xl">
+              Un pont entre
+              <br />
+              deux continents
+            </h2>
+          </Reveal>
         </div>
-        <p className="mt-4 text-center text-xs uppercase tracking-[0.2em] text-black/60">
+
+        <div className="mt-12 grid gap-x-6 gap-y-10 sm:grid-cols-2">
+          <Reveal delay={100}>
+            <figure className="group">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-aura-ink/5">
+                <Image
+                  src="/images/accueil-photo-3.jpg"
+                  alt="Rencontres et partenariat au sein de L'AURA"
+                  fill
+                  sizes="(min-width: 1152px) 560px, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+              <figcaption className="mt-4 flex items-baseline gap-3">
+                <span className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-aura-maple-dark">
+                  Rencontres &amp; partenariat
+                </span>
+                <span aria-hidden className="h-px flex-1 bg-aura-ink/10" />
+              </figcaption>
+            </figure>
+          </Reveal>
+          <Reveal delay={250}>
+            <figure className="group">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-aura-ink/5">
+                <Image
+                  src="/images/accueil-photo-2.jpg"
+                  alt="Culture et héritage — photo de L'AURA"
+                  fill
+                  sizes="(min-width: 1152px) 560px, (min-width: 640px) 50vw, 100vw"
+                  className="object-cover transition duration-700 ease-out group-hover:scale-[1.03]"
+                />
+              </div>
+              <figcaption className="mt-4 flex items-baseline gap-3">
+                <span className="font-display text-[11px] font-bold uppercase tracking-[0.2em] text-aura-maple-dark">
+                  Culture &amp; héritage
+                </span>
+                <span aria-hidden className="h-px flex-1 bg-aura-ink/10" />
+              </figcaption>
+            </figure>
+          </Reveal>
+        </div>
+
+        <p className="mt-8 flex items-center justify-center gap-4 text-center text-[11px] font-semibold uppercase tracking-[0.25em] text-aura-ink/55">
+          <span aria-hidden className="h-px w-10 bg-aura-honey sm:w-16" />
           Un pont entre deux continents — partenariat & héritage culturel
+          <span aria-hidden className="h-px w-10 bg-aura-honey sm:w-16" />
         </p>
       </section>
 
-      {/* 7 OBJECTIFS — liste éditoriale */}
-      <section className="mx-auto max-w-5xl px-6 py-24">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-aura-gold-dark">
-              Notre feuille de route
-            </p>
-            <h2 className="font-display mt-3 text-3xl font-bold text-aura-navy sm:text-4xl">
-              Les 7 objectifs fondamentaux
-            </h2>
-            <p className="mt-4 text-black/60">
-              Sept axes structurants pour bâtir des ponts durables entre le Canada et l&rsquo;Afrique.
-            </p>
-          </div>
+      {/* 7 OBJECTIFS — feuille de route éditoriale */}
+      <section className="relative overflow-hidden border-y border-black/10 bg-white py-20 sm:py-28">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute inset-0 opacity-30"
+          style={{
+            backgroundImage: "radial-gradient(rgba(47,42,35,0.13) 0.5px, transparent 0.6px)",
+            backgroundSize: "7px 7px",
+          }}
+        />
 
-          <ol>
-            {axes.map((axe, i) => (
-              <li key={axe.titre} className="flex gap-4 border-t border-black/10 py-6 first:pt-0">
-                <span aria-hidden className="font-display shrink-0 text-3xl font-bold text-black/25">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-                <div className="min-w-0">
-                  <h3 className="font-semibold text-aura-navy">{axe.titre}</h3>
-                  <p className="mt-1 text-sm text-black/60">{axe.texte}</p>
+        <div className="relative mx-auto max-w-6xl px-6">
+          <div className="grid gap-16 lg:grid-cols-[0.85fr_1.15fr] lg:gap-20">
+            {/* Colonne éditoriale */}
+            <div className="min-w-0">
+              <Reveal delay={0}>
+                <p className="text-base font-bold uppercase tracking-[0.2em] text-aura-maple sm:text-lg">
+                  Notre feuille de route
+                </p>
+                <svg aria-hidden viewBox="0 0 190 12" fill="none" className="squiggle mt-2 h-3 w-48">
+                  <path
+                    pathLength={100}
+                    d="M4 8c60-6 96 4 182-3"
+                    stroke="#b81020"
+                    strokeOpacity="0.45"
+                    strokeWidth="2.6"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </Reveal>
+              <Reveal delay={120}>
+                <h2 className="font-display mt-5 text-3xl font-bold leading-tight text-aura-ink sm:text-[2.6rem]">
+                  Les 7 objectifs
+                  <br />
+                  fondamentaux
+                </h2>
+              </Reveal>
+              <Reveal delay={220}>
+                <p className="mt-5 max-w-md leading-relaxed text-aura-ink/65">
+                  Sept axes structurants pour bâtir des ponts durables entre le Canada et l&rsquo;Afrique
+                  — un cap clair, porté par des femmes et des hommes de terrain.
+                </p>
+              </Reveal>
+              <Reveal delay={320}>
+              <div className="relative mx-auto mt-12 w-full max-w-sm pr-10 sm:pr-12">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-t-[999px] border border-aura-ink/10 shadow-[0_24px_60px_-30px_rgba(47,42,35,0.45)]">
+                  <Image
+                    src="/images/cooperation.jpg"
+                    alt="Partenaires canadiens et africains réunis autour d'un même projet"
+                    fill
+                    sizes="(min-width: 1024px) 420px, (min-width: 640px) 60vw, 85vw"
+                    className="object-cover transition-transform duration-700 hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-aura-ink/25 to-transparent" />
                 </div>
-              </li>
-            ))}
-          </ol>
+                <figure className="polaroid-float absolute -bottom-8 right-0 w-32 bg-[#fbf6ec] p-2 pb-5 shadow-xl ring-1 ring-aura-ink/10 sm:w-40">
+                  <div className="relative aspect-[4/3] overflow-hidden">
+                    <Image
+                      src="/images/chateau-frontenac-quebec.webp"
+                      alt="Le Château Frontenac à Québec, point de départ du projet"
+                      fill
+                      sizes="160px"
+                      className="object-cover"
+                    />
+                  </div>
+                  <figcaption className="font-display mt-2 text-center text-[10px] italic leading-tight text-aura-ink/60">
+                    Québec — point de départ
+                  </figcaption>
+                </figure>
+              </div>
+              </Reveal>
+            </div>
+
+            {/* Timeline des objectifs */}
+            <div>
+              <ol className="relative">
+                <TimelineLine className="absolute bottom-3 left-6 top-3 w-px bg-gradient-to-b from-aura-maple/50 via-aura-forest/40 to-transparent" />
+                {axes.map(({ titre, texte, Icon }, i) => (
+                  <RevealItem key={titre} delay={i * 110} className="group relative flex gap-5 sm:gap-6">
+                    <div className="relative z-10 flex h-12 w-12 shrink-0 items-center justify-center rounded-full border border-aura-honey bg-aura-maple text-aura-paper shadow-[0_6px_18px_-8px_rgba(47,42,35,0.75)] transition-all duration-300 group-hover:rotate-3 group-hover:scale-110">
+                      <Icon size={20} strokeWidth={1.75} aria-hidden />
+                    </div>
+                    <div
+                      className={`min-w-0 transition-transform duration-300 group-hover:translate-x-1.5 ${
+                        i === axes.length - 1 ? "" : "mb-7 border-b border-aura-ink/10 pb-7"
+                      }`}
+                    >
+                      <p className="font-display text-[11px] font-bold uppercase tracking-[0.24em] text-aura-maple-dark">
+                        Objectif {String(i + 1).padStart(2, "0")}
+                      </p>
+                      <h3 className="font-display mt-1.5 text-lg font-bold leading-snug text-aura-ink transition-colors duration-300 group-hover:text-aura-maple-dark sm:text-xl">
+                        {titre}
+                      </h3>
+                      <p className="mt-2 text-sm leading-relaxed text-aura-ink/65">{texte}</p>
+                    </div>
+                  </RevealItem>
+                ))}
+              </ol>
+              <Reveal delay={200}>
+                <p className="font-display mt-10 pl-[68px] text-sm italic text-aura-forest-dark sm:pl-[72px]">
+                  Sept engagements, une même exigence : faire ensemble.
+                </p>
+              </Reveal>
+            </div>
+          </div>
         </div>
       </section>
 

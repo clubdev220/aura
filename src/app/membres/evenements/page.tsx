@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { EtatVide, Pastille } from "@/components/admin/ui";
 import { CarteEvenement } from "@/components/contenu/carte-evenement";
 import { sessionMembre, visibilitesAutorisees } from "@/lib/autorisation";
+import { analyserDate, versChampDate } from "@/lib/dates";
 import { prisma } from "@/lib/prisma";
 import { BoutonParticipation } from "./bouton-participation";
 
@@ -10,15 +11,23 @@ export default async function EvenementsMembresPage() {
   if (!session) redirect("/connexion?callbackUrl=/membres/evenements");
 
   const maintenant = new Date();
+  // Un événement sans heure de fin reste d'actualité toute la journée québécoise de son début.
+  const debutJournee = analyserDate(versChampDate(maintenant)) ?? maintenant;
   const visibilites = visibilitesAutorisees(session);
   const [aVenir, passes] = await Promise.all([
     prisma.evenement.findMany({
-      where: { visibilite: { in: visibilites }, OR: [{ dateFin: { gte: maintenant } }, { dateFin: null, dateDebut: { gte: maintenant } }] },
+      where: {
+        visibilite: { in: visibilites },
+        OR: [{ dateFin: { gte: maintenant } }, { dateFin: null, dateDebut: { gte: debutJournee } }],
+      },
       orderBy: { dateDebut: "asc" },
       include: { _count: { select: { inscriptions: true } }, inscriptions: { where: { membre: { userId: session.user.id } }, select: { id: true } } },
     }),
     prisma.evenement.findMany({
-      where: { visibilite: { in: visibilites }, OR: [{ dateFin: { lt: maintenant } }, { dateFin: null, dateDebut: { lt: maintenant } }] },
+      where: {
+        visibilite: { in: visibilites },
+        OR: [{ dateFin: { lt: maintenant } }, { dateFin: null, dateDebut: { lt: debutJournee } }],
+      },
       orderBy: { dateDebut: "desc" },
       take: 10,
     }),

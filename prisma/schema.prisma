@@ -84,6 +84,14 @@ enum Visibilite {
   ADMIN
 }
 
+// Parcours d'une inscription publique : le paiement se fait hors ligne (virement Interac),
+// puis l'équipe valide manuellement et le billet QR devient valable.
+enum StatutInscriptionPublique {
+  EN_ATTENTE
+  PAYEE
+  ANNULEE
+}
+
 enum StatutPublication {
   BROUILLON
   PUBLIE
@@ -198,14 +206,93 @@ model Evenement {
   dateDebut   DateTime
   dateFin     DateTime?
   lieu        String?
-  anneePlan   Int?
+  // Affiche officielle (ex. /images/evenements/reveillon-2026-poster.jpg), affichée en haut de la liste.
+  image      String?
+  // Photo d'ambiance, affichée dans les cartes et sur la page de l'événement.
+  imageCarte String?
+  anneePlan  Int?
   visibilite  Visibilite @default(PUBLIC)
   createdAt   DateTime @default(now())
 
   // Étape 4
   updatedAt DateTime @default(now()) @updatedAt
 
-  inscriptions InscriptionEvenement[]
+  // Inscriptions ouvertes au grand public (non-membres), avec formules et capacité facultative.
+  inscriptionPublique   Boolean   @default(false)
+  capacite              Int?
+  dateLimiteInscription DateTime?
+
+  inscriptions          InscriptionEvenement[]
+  formules              FormuleEvenement[]
+  inscriptionsPubliques InscriptionPubliqueEvenement[]
+}
+
+// Formule de participation à un événement public (ex. « Forfait solo », 60 $).
+// Les formules retirées sont désactivées plutôt que supprimées, pour conserver l'historique des inscriptions.
+model FormuleEvenement {
+  id          String   @id @default(cuid())
+  evenementId String
+  evenement   Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  libelle     String
+  prix        Decimal  @db.Decimal(10, 2)
+  // Nombre de personnes couvertes par une unité de cette formule (ex. forfait couple = 2).
+  placesParFormule Int @default(1)
+  ordre       Int      @default(0)
+  actif       Boolean  @default(true)
+
+  lignes LigneInscriptionPublique[]
+
+  @@unique([evenementId, libelle])
+  @@index([evenementId, ordre])
+}
+
+// Inscription d'une personne ou d'une famille à un événement public, sans compte membre.
+model InscriptionPubliqueEvenement {
+  id                  String   @id @default(cuid())
+  evenementId         String
+  evenement           Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
+  prenom              String
+  nom                 String
+  courriel            String
+  telephone           String?
+  message             String?
+  consentementDonnees Boolean  @default(false)
+  ip                  String?
+  createdAt           DateTime @default(now())
+
+  // Billet et paiement hors ligne (Interac), validé depuis l'administration.
+  code          String                     @unique
+  statut        StatutInscriptionPublique  @default(EN_ATTENTE)
+  montantTotal  Decimal                    @db.Decimal(10, 2) @default(0)
+  payeeLe       DateTime?
+  annuleeLe     DateTime?
+  // Date du scan du billet à l'entrée (un billet ne sert qu'une fois).
+  utiliseeLe    DateTime?
+  billetEnvoyeLe DateTime?
+  notePaiement  String?
+
+  lignes LigneInscriptionPublique[]
+
+  @@unique([evenementId, courriel])
+  @@index([evenementId, createdAt])
+  @@index([evenementId, statut])
+}
+
+// Détail d'une inscription publique : une formule et la quantité réservée.
+// Le prix unitaire est figé au moment de l'inscription.
+model LigneInscriptionPublique {
+  id            String   @id @default(cuid())
+  inscriptionId String
+  inscription   InscriptionPubliqueEvenement @relation(fields: [inscriptionId], references: [id], onDelete: Cascade)
+  formuleId     String
+  formule       FormuleEvenement @relation(fields: [formuleId], references: [id], onDelete: Restrict)
+  quantite      Int
+  // Nombre de personnes couvertes par cette ligne, figé au moment de l'inscription.
+  personnes     Int      @default(1)
+  prixUnitaire  Decimal  @db.Decimal(10, 2)
+
+  @@index([inscriptionId])
+  @@index([formuleId])
 }
 
 model Article {

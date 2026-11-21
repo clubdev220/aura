@@ -8,6 +8,7 @@ import { CATEGORIES_COTISATION, LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import { LIBELLES_POSTE } from "@/lib/contenu";
 import { formaterMontant, LIBELLES_MODE_PAIEMENT } from "@/lib/cotisations";
 import { formaterDate, formaterDateHeure } from "@/lib/dates";
+import { formaterPrix } from "@/lib/evenements";
 import { courrielInterne, envoyerCourriel, gabarit } from "@/lib/email";
 import { lireParametre } from "@/lib/parametres";
 import { LIBELLES_ROLE, type Role } from "@/lib/permissions";
@@ -270,6 +271,128 @@ export function notifierInscriptionEvenement(membreId: string, evenementId: stri
 }
 
 type Inscrit = { prenom: string; courriel: string };
+
+type LignePublique = { libelle: string; quantite: number; personnes: number; prixUnitaire: number };
+
+/** Confirmation au participant et avis interne pour une inscription publique (sans compte membre). */
+export function notifierInscriptionPubliqueEvenement(d: {
+  prenom: string;
+  nom: string;
+  courriel: string;
+  telephone?: string | null;
+  message?: string | null;
+  evenement: Pick<Evenement, "id" | "titre" | "dateDebut" | "dateFin" | "lieu">;
+  lignes: LignePublique[];
+  total: number;
+  code: string;
+  instructions: string;
+  urlBillet: string;
+}) {
+  const recapitulatif = d.lignes
+    .map((l) => `${l.quantite} × ${l.libelle} (${l.personnes} pers.) — ${formaterPrix(l.prixUnitaire * l.quantite)}`)
+    .join("\n");
+
+  planifier("inscription publique à un événement", async () => {
+    await envoyerCourriel({
+      a: d.courriel,
+      type: "evenement.inscription.publique",
+      sujet: `Inscription reçue — paiement à effectuer : ${d.evenement.titre}`,
+      ...gabarit({
+        titre: "Votre place est réservée, en attente de paiement",
+        paragraphes: [
+          `Bonjour ${d.prenom},`,
+          `Nous avons bien reçu votre inscription à « ${d.evenement.titre} ».`,
+          descriptionEvenement(d.evenement),
+          `Votre réservation :\n${recapitulatif}`,
+          `Total à payer : ${formaterPrix(d.total)}`,
+          `Code de votre billet : ${d.code}\nConservez-le : il vous sera demandé pour le paiement et à l'entrée.`,
+          d.instructions,
+        ],
+        bouton: { libelle: "Voir mon billet", url: d.urlBillet },
+        note: "Votre billet avec code QR devient valable dès que votre paiement est confirmé par L'AURA.",
+      }),
+    });
+
+    const interne = courrielInterne();
+    if (interne) {
+      await envoyerCourriel({
+        a: interne,
+        type: "interne.evenement.inscription.publique",
+        repondreA: d.courriel,
+        sujet: `[Événement] Nouvelle inscription à valider : ${d.prenom} ${d.nom}`,
+        ...gabarit({
+          titre: "Nouvelle inscription du public — paiement en attente",
+          paragraphes: [
+            `${d.prenom} ${d.nom} <${d.courriel}>${d.telephone ? ` · ${d.telephone}` : ""}`,
+            `Événement : ${d.evenement.titre}`,
+            `Code du billet : ${d.code}`,
+            `Réservation :\n${recapitulatif}`,
+            `Total : ${formaterMontant(d.total)}`,
+            ...(d.message ? [`Message : ${d.message}`] : []),
+            "À faire : vérifier la réception du virement Interac, puis marquer l'inscription comme payée dans l'administration. Le billet QR sera envoyé automatiquement.",
+          ],
+          bouton: { libelle: "Valider le paiement", url: urlSite(`/membres/administration/evenements/${d.evenement.id}`) },
+        }),
+      });
+    }
+  });
+}
+
+/** Envoi du billet QR au participant dès que le paiement est confirmé. */
+export function notifierBilletPret(d: {
+  prenom: string;
+  courriel: string;
+  evenement: Pick<Evenement, "id" | "titre" | "dateDebut" | "dateFin" | "lieu">;
+  code: string;
+  urlBillet: string;
+}) {
+  planifier("billet prêt", () =>
+    envoyerCourriel({
+      a: d.courriel,
+      type: "evenement.billet.pret",
+      sujet: `Votre billet est prêt : ${d.evenement.titre}`,
+      ...gabarit({
+        titre: "Paiement confirmé — voici votre billet",
+        paragraphes: [
+          `Bonjour ${d.prenom},`,
+          `Votre paiement pour « ${d.evenement.titre} » est confirmé. Merci !`,
+          descriptionEvenement(d.evenement),
+          `Code de votre billet : ${d.code}`,
+          "Présentez le code QR affiché sur votre billet à l'entrée. Il ne peut être scanné qu'une seule fois.",
+        ],
+        bouton: { libelle: "Ouvrir mon billet et mon code QR", url: d.urlBillet },
+        note: "Conservez ce courriel ou ajoutez la page du billet à votre écran d'accueil : elle reste accessible sans compte.",
+      }),
+    }),
+  );
+}
+
+/** Prévenir le participant que son inscription est annulée. */
+export function notifierInscriptionAnnulee(d: {
+  prenom: string;
+  courriel: string;
+  evenement: Pick<Evenement, "titre">;
+  motif?: string | null;
+}) {
+  planifier("inscription annulée", () =>
+    envoyerCourriel({
+      a: d.courriel,
+      type: "evenement.inscription.annulee",
+      sujet: `Inscription annulée : ${d.evenement.titre}`,
+      ...gabarit({
+        titre: "Votre inscription a été annulée",
+        paragraphes: [
+          `Bonjour ${d.prenom},`,
+          `L'inscription de votre billet pour « ${d.evenement.titre} » a été annulée par l'équipe de L'AURA.`,
+          ...(d.motif ? [`Motif : ${d.motif}`] : []),
+          "Si vous pensez qu'il s'agit d'une erreur, répondez simplement à ce courriel.",
+        ],
+        note: "Aucun paiement ne sera prélevé au titre de cette inscription.",
+      }),
+      repondreA: courrielInterne() ?? undefined,
+    }),
+  );
+}
 
 export function notifierEvenementModifie(e: Pick<Evenement, "titre" | "dateDebut" | "dateFin" | "lieu">, inscrits: Inscrit[]) {
   if (inscrits.length === 0) return;

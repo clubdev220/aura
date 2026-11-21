@@ -74,19 +74,26 @@ export function versChampDate(date: Date | null | undefined): string {
   return `${p.a}-${p.mo}-${p.j}`;
 }
 
+/** « 1er janvier 2027 » : le premier du mois prend « er », comme le veut l'usage québécois. */
+function premierDuMois(date: Date): string {
+  return date.toLocaleDateString("fr-CA", { timeZone: FUSEAU, year: "numeric", month: "long", day: "numeric" }).replace(/^1 /, "1er ");
+}
+
 export function formaterDate(date: Date): string {
-  return date.toLocaleDateString("fr-CA", { timeZone: FUSEAU, year: "numeric", month: "long", day: "numeric" });
+  return premierDuMois(date);
 }
 
 export function formaterDateHeure(date: Date): string {
-  return date.toLocaleString("fr-CA", {
-    timeZone: FUSEAU,
-    year: "numeric",
-    month: "long",
-    day: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
+  return date
+    .toLocaleString("fr-CA", {
+      timeZone: FUSEAU,
+      year: "numeric",
+      month: "long",
+      day: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+    .replace(/^1 /, "1er ");
 }
 
 export function formaterHeure(date: Date): string {

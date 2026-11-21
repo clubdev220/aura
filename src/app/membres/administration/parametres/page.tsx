@@ -1,15 +1,21 @@
 import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { AccesRefuse, CLASSE_CHAMP, CLASSE_LIBELLE, EnTeteAdmin } from "@/components/admin/ui";
 import { INSTRUCTIONS_PAIEMENT_DEFAUT } from "@/lib/adhesion";
+import { INSTRUCTIONS_PAIEMENT_EVENEMENT_DEFAUT } from "@/lib/billets";
 import { sessionAvec } from "@/lib/autorisation";
 import { lireParametre } from "@/lib/parametres";
 import { CATEGORIES_COTISATION } from "@/lib/adhesion";
-import { enregistrerInstructionsAction, enregistrerParametresCotisationsAction } from "./actions";
+import {
+  enregistrerInstructionsAction,
+  enregistrerInstructionsEvenementAction,
+  enregistrerParametresCotisationsAction,
+} from "./actions";
 
 export default async function ParametresPage() {
   if (!(await sessionAvec("parametres.gerer"))) return <AccesRefuse />;
-  const [instructions, individuel, entrepreneur, partenaire, delai] = await Promise.all([
+  const [instructions, instructionsEvenement, individuel, entrepreneur, partenaire, delai] = await Promise.all([
     lireParametre("instructionsPaiement"),
+    lireParametre("instructionsPaiementEvenement"),
     lireParametre("montantIndividuel"),
     lireParametre("montantEntrepreneur"),
     lireParametre("montantPartenaire"),
@@ -77,6 +83,31 @@ export default async function ParametresPage() {
           className={CLASSE_CHAMP}
         />
         <p className="text-xs text-black/50">Texte par défaut : « {INSTRUCTIONS_PAIEMENT_DEFAUT} »</p>
+      </FormulaireAction>
+
+      <FormulaireAction
+        action={enregistrerInstructionsEvenementAction}
+        libelleBouton="Enregistrer"
+        className="mt-6 space-y-3 rounded-lg border border-black/10 p-5"
+      >
+        <label htmlFor="instructionsPaiementEvenement" className={CLASSE_LIBELLE}>
+          Instructions de paiement — inscriptions aux événements
+        </label>
+        <p className="text-sm text-black/60">
+          Affichées au participant après son inscription publique et reprises dans le courriel d&rsquo;attente de paiement.
+          Indiquez l&rsquo;adresse de virement Interac et rappelez que le code du billet doit figurer dans le message.
+        </p>
+        <textarea
+          id="instructionsPaiementEvenement"
+          name="instructionsPaiementEvenement"
+          required
+          minLength={10}
+          maxLength={2000}
+          rows={5}
+          defaultValue={instructionsEvenement}
+          className={CLASSE_CHAMP}
+        />
+        <p className="text-xs text-black/50">Texte par défaut : « {INSTRUCTIONS_PAIEMENT_EVENEMENT_DEFAUT} »</p>
       </FormulaireAction>
     </div>
   );

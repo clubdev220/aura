@@ -9,6 +9,14 @@
   /* Or assombri pour le texte sur fond clair (contraste ≥ 4,5:1 sur blanc). */
   --aura-gold-dark: #8a6500;
   --aura-green: #1c7c40;
+  /* Palette héritée du logo (érable, miel, forêt) sur papier chaud. */
+  --aura-paper: #f2ecdf;
+  --aura-ink: #2f2a23;
+  --aura-maple: #b81020;
+  --aura-maple-dark: #8f0d1b;
+  --aura-forest: #108030;
+  --aura-forest-dark: #0e6c2b;
+  --aura-honey: #f6bc38;
 }
 
 @theme inline {
@@ -19,6 +27,13 @@
   --color-aura-gold: var(--aura-gold);
   --color-aura-gold-dark: var(--aura-gold-dark);
   --color-aura-green: var(--aura-green);
+  --color-aura-paper: var(--aura-paper);
+  --color-aura-ink: var(--aura-ink);
+  --color-aura-maple: var(--aura-maple);
+  --color-aura-maple-dark: var(--aura-maple-dark);
+  --color-aura-forest: var(--aura-forest);
+  --color-aura-forest-dark: var(--aura-forest-dark);
+  --color-aura-honey: var(--aura-honey);
   --font-display: var(--font-display);
   --font-body: var(--font-body);
 }
@@ -34,6 +49,9 @@ h2,
 h3,
 .font-display {
   font-family: var(--font-display), Georgia, serif;
+  /* Fraunces : courbes adoucies et jambages légèrement "boiteux", plus chaleureux que du design courant. */
+  font-variation-settings: "SOFT" 45, "WONK" 1;
+  letter-spacing: -0.015em;
 }
 
 /* Césure automatique des mots longs (ex. « codéveloppement ») sur petits écrans. */
@@ -52,6 +70,78 @@ h2 {
 /* …et or sur les zones sombres (en-têtes photo, bandeaux marine, pied de page). */
 .zone-sombre :focus-visible {
   outline-color: var(--aura-gold);
+}
+
+/* Grain de papier très discret : casse les aplats numériques sans halo ni dégradé. */
+.paper-grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.paper-grain::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.55;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='grain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23grain)' opacity='0.05'/%3E%3C/svg%3E");
+}
+
+/* Révélation progressive au défilement (désactivée si prefers-reduced-motion). */
+.reveal {
+  opacity: 0;
+  transform: translateY(28px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.75s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal-line {
+  transform: scaleY(0);
+  transform-origin: top center;
+  transition: transform 1.15s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.reveal-line.is-visible {
+  transform: scaleY(1);
+}
+
+/* Trait manuscrit qui se dessine au moment de la révélation. */
+.squiggle path {
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.reveal.is-visible .squiggle path {
+  animation: draw-stroke 0.9s ease 0.4s forwards;
+}
+
+@keyframes draw-stroke {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Léger balancement du polaroïd, comme posé à la main. */
+@keyframes polaroid-float {
+  0%,
+  100% {
+    transform: rotate(-4deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(-7px);
+  }
+}
+
+.polaroid-float {
+  animation: polaroid-float 6s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {

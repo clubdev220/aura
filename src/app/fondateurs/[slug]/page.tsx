@@ -38,13 +38,14 @@ export default async function FondateurPage({ params }: PageProps<"/fondateurs/[
       </Link>
 
       <div className="mt-10 text-center">
-        <div className="relative mx-auto aspect-[4/5] w-full max-w-sm overflow-hidden bg-black/[.06]">
+        <div className="relative mx-auto aspect-square w-full max-w-xs overflow-hidden rounded-full border-2 border-aura-gold bg-black/[.06]">
           <Image
             src={fondateur.photo}
             alt={nomComplet}
             fill
-            sizes="(min-width: 640px) 384px, 90vw"
-            className="object-cover object-top"
+            sizes="(min-width: 640px) 320px, 90vw"
+            style={{ objectPosition: `50% ${fondateur.cadrage ?? "0%"}` }}
+            className="object-cover"
             priority
           />
         </div>

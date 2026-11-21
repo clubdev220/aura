@@ -31,43 +31,34 @@ export default function FondateursPage() {
         <ul className="grid gap-x-10 gap-y-16 sm:grid-cols-2 lg:grid-cols-3">
           {FONDATEURS.map((f) => (
             <li key={f.slug}>
-              <Link href={`/fondateurs/${f.slug}`} className="group block">
-                <div className="relative aspect-[4/5] overflow-hidden bg-black/[.06]">
+              <Link href={`/fondateurs/${f.slug}`} className="group block text-center">
+                <div className="relative mx-auto aspect-square w-44 overflow-hidden rounded-full border-2 border-aura-gold bg-black/[.06]">
                   <Image
                     src={f.photo}
                     alt={`${f.prenom} ${f.nom}`}
                     fill
-                    sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 90vw"
-                    className="object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
+                    sizes="176px"
+                    style={{ objectPosition: `50% ${f.cadrage ?? "0%"}` }}
+                    className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
-                <div className="mt-5 flex h-9 items-end">
-                  <p
-                    title={f.poste}
-                    className="line-clamp-2 text-xs font-semibold uppercase leading-tight tracking-[0.15em] text-aura-gold-dark"
-                  >
-                    {f.poste}
-                  </p>
-                </div>
-                <h2 className="font-display mt-1 min-h-[50px] line-clamp-2 text-xl font-bold leading-tight text-aura-navy">
+                <p
+                  title={f.poste}
+                  className="mt-6 line-clamp-2 text-[11px] font-semibold uppercase leading-relaxed tracking-[0.18em] text-aura-gold-dark"
+                >
+                  {f.poste}
+                </p>
+                <h2 className="font-display mt-1.5 line-clamp-2 text-lg font-bold leading-snug text-aura-navy">
                   {f.prenom} {f.nom}
                 </h2>
+                <div className="mx-auto mt-3 h-px w-10 bg-aura-gold/70" />
                 {f.resume && (
-                  <p className="mt-3 text-sm leading-relaxed text-black/60 line-clamp-4">{f.resume}</p>
+                  <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-black/60">{f.resume}</p>
                 )}
-                {f.citation && (
-                  <blockquote className="mt-3 border-l-2 border-aura-gold/60 pl-3">
-                    <p className="font-display text-sm italic leading-relaxed text-aura-navy line-clamp-3">
-                      « {f.citation} »
-                    </p>
-                  </blockquote>
-                )}
-                <div className="mt-4 text-center">
-                  <span className="inline-flex items-center gap-1.5 border-2 border-aura-navy px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-aura-navy transition-colors group-hover:bg-aura-navy group-hover:text-white">
-                    Lire la biographie
-                    <BookOpen size={14} aria-hidden />
-                  </span>
-                </div>
+                <span className="mt-5 inline-flex items-center gap-1.5 border-2 border-aura-navy px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wide text-aura-navy transition-colors group-hover:bg-aura-navy group-hover:text-white">
+                  Lire la biographie
+                  <BookOpen size={14} aria-hidden />
+                </span>
               </Link>
             </li>
           ))}

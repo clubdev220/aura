@@ -1,10 +1,14 @@
 # Crédits des photos
 
-Toutes les photos de ce dossier proviennent de [Pexels](https://www.pexels.com) et sont utilisées
+Les photos de banque ci-dessous proviennent de [Pexels](https://www.pexels.com) et sont utilisées
 selon la [licence Pexels](https://www.pexels.com/license/) : utilisation gratuite, y compris
 commerciale, sans attribution obligatoire (l'attribution reste appréciée). Les fichiers ont été
 redimensionnés et convertis en WebP pour le site ; les images d'origine n'ont pas été retouchées
 autrement (la photo du Château Frontenac a été recadrée au format 4:3, centrée).
+
+Les fichiers `accueil-photo-1.jpg`, `accueil-photo-2.jpg` et `accueil-photo-3.jpg` ont été fournis
+par L'AURA et sont utilisés avec l'accord de l'association. Seuls les deux derniers sont actuellement
+affichés sur la page d'accueil (section « Un pont entre deux continents »).
 
 | Fichier                            | Description (texte alternatif)                              | Source Pexels                                         |
 | ---------------------------------- | ----------------------------------------------------------- | ----------------------------------------------------- |

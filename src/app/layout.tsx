@@ -5,22 +5,22 @@ import { SiteFooter } from "@/components/site-footer";
 import { DESCRIPTION_SITE, IMAGE_OG, NOM_SITE, urlSite } from "@/lib/seo";
 import "./globals.css";
 
-const lora = localFont({
+const fraunces = localFont({
   variable: "--font-display",
   src: [
-    { path: "../fonts/Lora-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../fonts/Lora-Italic.ttf", weight: "400", style: "italic" },
-    { path: "../fonts/Lora-Bold.ttf", weight: "700", style: "normal" },
+    { path: "../fonts/Fraunces.ttf", weight: "100 900", style: "normal" },
+    { path: "../fonts/Fraunces-Italic.ttf", weight: "100 900", style: "italic" },
   ],
+  display: "swap",
 });
 
-const workSans = localFont({
+const karla = localFont({
   variable: "--font-body",
   src: [
-    { path: "../fonts/WorkSans-Regular.ttf", weight: "400", style: "normal" },
-    { path: "../fonts/WorkSans-Italic.ttf", weight: "400", style: "italic" },
-    { path: "../fonts/WorkSans-Bold.ttf", weight: "700", style: "normal" },
+    { path: "../fonts/Karla.ttf", weight: "200 800", style: "normal" },
+    { path: "../fonts/Karla-Italic.ttf", weight: "200 800", style: "italic" },
   ],
+  display: "swap",
 });
 
 const TITRE_ACCUEIL = "L'AURA — L'excellence au service du codéveloppement";
@@ -56,7 +56,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="fr-CA" className={`${lora.variable} ${workSans.variable} h-full antialiased`}>
+    <html lang="fr-CA" className={`${fraunces.variable} ${karla.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-body">
         <a
           href="#contenu"
