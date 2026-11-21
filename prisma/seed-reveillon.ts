@@ -40,7 +40,7 @@ async function main() {
     description,
     dateDebut,
     dateFin,
-    lieu: "Montréal, QC",
+    lieu: "Montréal",
     image: "/images/evenements/reveillon-2026-poster.jpg",
     imageCarte: "/images/evenements/reveillon-2026-table.jpg",
     anneePlan: null,
