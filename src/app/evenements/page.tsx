@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: "Les activités, rencontres et événements organisés par L'AURA.",
 };
 
-type Vue = "a-venir" | "en-cours" | "passes";
+type Vue = "A venir" | "En cours" | "Passé";
 
 const VUES: { id: Vue; libelle: string }[] = [
   { id: "a-venir", libelle: "À venir" },
