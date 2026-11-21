@@ -24,6 +24,23 @@ export async function enregistrerInstructionsAction(_etat: EtatFormulaire, formD
   return { succes: "Les instructions de paiement ont été enregistrées." };
 }
 
+export async function enregistrerInstructionsEvenementAction(
+  _etat: EtatFormulaire,
+  formData: FormData,
+): Promise<EtatFormulaire> {
+  const session = await exigerPermission("parametres.gerer");
+  const resultat = schemaInstructions.safeParse(formData.get("instructionsPaiementEvenement") ?? "");
+  if (!resultat.success) return { erreur: resultat.error.issues[0].message };
+
+  await ecrireParametre("instructionsPaiementEvenement", resultat.data);
+  await journaliser(session, "parametre.modifie", {
+    type: "parametre",
+    libelle: "Instructions de paiement des événements",
+  });
+  revalidatePath("/membres/administration/parametres");
+  return { succes: "Les instructions de paiement des événements ont été enregistrées." };
+}
+
 const montant = z
   .string()
   .trim()

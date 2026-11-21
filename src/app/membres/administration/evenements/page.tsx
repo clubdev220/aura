@@ -9,7 +9,10 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
   if (!(await sessionAvec("evenements.gerer"))) return <AccesRefuse />;
   const { message } = await searchParams;
 
-  const evenements = await prisma.evenement.findMany({ orderBy: { dateDebut: "desc" }, include: { _count: { select: { inscriptions: true } } } });
+  const evenements = await prisma.evenement.findMany({
+    orderBy: { dateDebut: "desc" },
+    include: { _count: { select: { inscriptions: true, inscriptionsPubliques: true } } },
+  });
   const maintenant = new Date();
 
   return (
@@ -38,12 +41,13 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
                     {passe ? <Pastille couleur="gris">Passé</Pastille> : <Pastille couleur="vert">À venir</Pastille>}
                     <Pastille couleur={e.visibilite === "PUBLIC" ? "navy" : "gris"}>{LIBELLES_VISIBILITE[e.visibilite]}</Pastille>
                     {e.anneePlan && <Pastille couleur="or">Plan · année {e.anneePlan}</Pastille>}
+                    {e.inscriptionPublique && <Pastille couleur="vert">Inscriptions publiques</Pastille>}
                   </div>
                   <p className="mt-1 truncate font-semibold text-aura-navy">{e.titre}</p>
                   <p className="text-xs text-black/50">
                     {formaterDateHeure(e.dateDebut)}
                     {e.lieu ? ` · ${e.lieu}` : ""}
-                    {` · ${e._count.inscriptions} inscrit(s)`}
+                    {` · ${e._count.inscriptions} membre(s) · ${e._count.inscriptionsPubliques} inscription(s) publique(s)`}
                   </p>
                 </div>
                 <Link
