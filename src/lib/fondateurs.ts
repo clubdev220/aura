@@ -7,6 +7,8 @@ export type Fondateur = {
   resume: string;
   bio: string[];
   citation?: string;
+  // Position verticale du recadrage dans le cercle (0 % = sommet, 100 % = bas)
+  cadrage?: string;
 };
 
 export const FONDATEURS: Fondateur[] = [
@@ -83,6 +85,38 @@ export const FONDATEURS: Fondateur[] = [
       "La confiance se construit dans la rigueur, la solidarité se traduit dans les actes et chaque contribution compte pour faire grandir un projet collectif.",
   },
   {
+    slug: "afoussiata-bakouan",
+    prenom: "Afoussiata",
+    nom: "Bakouan",
+    poste: "Secrétaire générale",
+    photo: "/images/fondateurs/afoussiata-bakouan.jpeg",
+    resume:
+      "Journaliste et consultante en communication stratégique, Afoussiata BAKOUAN est titulaire d'un Master Recherche en Sciences de l'Information et de la Communication (mention Bien) de l'IPERMIC / Université Joseph Ki-Zerbo. Elle met sa rigueur analytique et son expertise des médias, de la recherche et de la communication au service de L'AURA comme secrétaire générale.",
+    bio: [
+      "Titulaire d'un Master Recherche en Sciences de l'Information et de la Communication (mention Bien) obtenu à l'IPERMIC / Université Joseph Ki-Zerbo, Afoussiata Bakouan combine une solide expertise académique à une expérience pratique reconnue dans les domaines des médias, de la recherche et de la communication stratégique.",
+      "Son parcours professionnel est marqué par des expériences significatives en journalisme : ancienne reporter à l'Agence d'Information du Burkina (AIB), où elle a activement contribué à la rédaction de dépêches, à la production de reportages et aux conférences de rédaction.",
+      "En communication, elle a été assistante en communication au sein de l'agence NOVACOM, où elle élabore des stratégies de communication, pilote l'animation web et conçoit des supports visuels publicitaires.",
+      "En recherche et enquêtes de terrain, elle a mené des travaux d'enquêtes analytiques pour le Centre d'Analyse des Politiques Économiques et Sociales (CAPES), notamment sur les filières agricoles et sur des thématiques liées à la gouvernance politique et au panafricanisme.",
+      "Rigoureuse, analytique et passionnée par l'impact des médias sur les dynamiques sociales et politiques, Afoussiata s'intéresse tout particulièrement à la lutte contre la désinformation, à l'éducation aux médias et aux questions de genre et de transformation sociale. Très engagée dans la vie associative (notamment au sein du Mouvement Femina, de la JCI et d'initiatives pour le bien-être de la femme), elle met ses compétences au service de projets de développement, de recherche et de communication innovante.",
+    ],
+  },
+  {
+    slug: "josephine-narindrananahary",
+    prenom: "Joséphine",
+    nom: "NARINDRANANAHARY",
+    poste: "Secrétaire générale adjointe",
+    photo: "/images/fondateurs/josephine-narindrananahary-portrait.jpg",
+    resume:
+      "Titulaire d'un Master en communication et management des services de l'Université Hassan II de Casablanca, Joséphine NARINDRANANAHARY exerce comme comptable au Maroc. Forte d'une expérience en gouvernance associative et en gestion transparente des ressources, elle rejoint L'AURA comme secrétaire générale adjointe.",
+    bio: [
+      "Titulaire d'un Master en communication et management des services de l'Université Hassan II de Casablanca, Joséphine Narindrananahary exerce actuellement comme comptable au Maroc. Son parcours professionnel et associatif lui a permis de cultiver une approche rigoureuse, structurée et axée sur la conformité, avec la conviction que la confiance et la crédibilité d'une organisation se bâtissent dans la rigueur et la constance.",
+      "Son parcours est avant tout guidé par une conviction profonde : une communauté ne grandit que si elle s'organise, se fait confiance et rend des comptes à ses membres. Originaire de Madagascar, elle s'est engagée très tôt au service de la diaspora malgache au Maroc. Elle a été successivement trésorière de la communauté malgache d'Oujda (2019-2020), trésorière de l'Association des étudiants catholiques au Maroc (AECAM, 2020-2021), puis commissaire aux comptes de la communauté malgache de Casablanca (2022-2023). Ces responsabilités lui ont permis de développer une solide expertise en gouvernance associative, en gestion transparente des ressources et en mobilisation des membres autour d'un projet commun.",
+      "C'est avec ce même engagement qu'elle rejoint L'AURA en tant que secrétaire générale adjointe. Elle aspire à mettre sa rigueur et son expérience de la gouvernance au service du fonctionnement de l'organisation, à veiller à la bonne tenue des instances, à assurer le suivi des décisions et à favoriser une communication fluide avec les membres et les partenaires. Portée par les valeurs d'excellence et de solidarité, elle souhaite contribuer à bâtir une organisation solide, capable de porter durablement l'ambition de codéveloppement entre le Canada et l'Afrique.",
+    ],
+    citation:
+      "Une communauté ne grandit que si elle s'organise, se fait confiance et rend des comptes à ses membres.",
+  },
+  {
     slug: "yaya-etiabi",
     prenom: "Yaya",
     nom: "Etiabi",
@@ -97,6 +131,7 @@ export const FONDATEURS: Fondateur[] = [
     ],
     citation:
       "La connaissance prend toute sa valeur lorsqu'elle dépasse les frontières des laboratoires pour transformer concrètement la société.",
+    cadrage: "10%",
   },
   {
     slug: "philippe-yameogo",
@@ -114,6 +149,7 @@ export const FONDATEURS: Fondateur[] = [
     ],
     citation:
       "Un projet porteur de sens devient une réalité durable lorsque la vision s'accompagne de stratégie, de rigueur et de moyens pour agir.",
+    cadrage: "25%",
   },
   {
     slug: "afou-coulibaly",
@@ -181,6 +217,39 @@ export const FONDATEURS: Fondateur[] = [
     ],
     citation:
       "La rigueur dans l'action et la force de l'engagement collectif sont les fondations des projets qui durent.",
+  },
+  {
+    slug: "relwende-sylvie-lingani",
+    prenom: "Relwendé Sylvie",
+    nom: "LINGANI",
+    poste: "Directrice des partenariats et du développement économique",
+    photo: "/images/fondateurs/sylvie-linganie.jpeg",
+    resume:
+      "Forte d'un parcours riche et diversifié à l'intersection de l'administration, de la gestion de projets et des relations institutionnelles, Relwendé Sylvie LINGANI apporte à l'AURA une expertise opérationnelle de premier plan et un sens aigu de l'organisation stratégique. À la tête des partenariats et du développement économique, elle tisse des ponts solides entre les partenaires institutionnels et les communautés.",
+    bio: [
+      "Forte d'un parcours riche et diversifié à l'intersection de l'administration, de la gestion de projets et des relations institutionnelles, Relwendé Sylvie LINGANI apporte à l'AURA une expertise opérationnelle de premier plan et un sens aigu de l'organisation stratégique.",
+      "Diplômée en géographie et d'une spécialisation en technologies appliquées à la bureautique et à l'administration médicale du Collège CDI de Montréal, elle combine une rigueur analytique pointue avec une solide maîtrise des environnements administratifs complexes.",
+      "Son expérience professionnelle se distingue par des responsabilités exercées au sein d'institutions de santé et de structures de services de premier plan, notamment auprès du CIUSSS du Nord-de-l'Île-de-Montréal, où elle a piloté la coordination de flux administratifs, la gestion de projets logistiques et l'accueil des usagers avec un grand professionnalisme. Sa maîtrise des outils technologiques de pointe et sa capacité à structurer des processus de communication rigoureux constituent des atouts précieux pour le rayonnement de l'AURA.",
+      "Au-delà de ses compétences managériales, Relwendé Sylvie LINGANI se distingue par un engagement associatif et communautaire de longue date. Active dans la promotion de la santé, le leadership jeunesse et les initiatives culturelles depuis ses années au sein du Réseau Africain Jeunesse Santé et Développement (RAJS/BF), où elle a été récompensée par de multiples distinctions nationales en poésie et en art dramatique, elle incarne les valeurs de solidarité, d'inclusion et de dialogue interculturel prônées par l'organisation.",
+      "À la tête des partenariats et du développement économique et administratif, elle met son leadership, son empathie et son esprit d'équipe au service de la croissance durable de l'AURA, contribuant activement à tisser des ponts solides entre les partenaires institutionnels et les communautés.",
+    ],
+    cadrage: "25%",
+  },
+  {
+    slug: "abdoul-hamidou-compaore",
+    prenom: "Abdoul Hamidou",
+    nom: "COMPAORÉ",
+    poste: "Conseiller en intelligence artificielle et transformation numérique",
+    photo: "/images/fondateurs/abdoul-hamidou-compaore.jpg",
+    resume:
+      "Développeur full stack et consultant en intelligence artificielle, Abdoul Hamidou COMPAORÉ aide les entreprises à intégrer l'IA dans leurs plateformes et conçoit des sites web et des applications sur mesure. Établi au Saguenay et actif entre le Canada et le Burkina Faso, il met son expertise numérique au service du codéveloppement entre le Canada et l'Afrique.",
+    bio: [
+      "Développeur full stack et consultant en intelligence artificielle établi au Saguenay, au Québec, Abdoul Hamidou COMPAORÉ accompagne les entreprises dans l'intégration de l'IA à leurs plateformes et à leurs processus. Il conçoit des sites web, des applications sur mesure et des solutions d'automatisation, dont des agents IA autonomes.",
+      "Cofondateur de CO Digitale, une agence de marketing numérique et d'IA, il a développé depuis 2024 des sites et des applications pour plusieurs entreprises et organisations, notamment Expedition Xpress, la CCIBC et CIE Canada. Actif entre le Canada et le Burkina Faso, il est aussi cofondateur du Studio Voix d'Afrique, pour lequel il a mis en place l'infrastructure technique et les outils d'IA.",
+      "Membre fondateur de L'AURA, il met ses compétences au service de la plateforme numérique et du rayonnement de l'organisation. Il croit que la technologie, lorsqu'elle est accessible et bien pensée, peut rapprocher les talents et les opportunités entre le Canada et l'Afrique.",
+    ],
+    citation:
+      "La technologie prend tout son sens lorsqu'elle met le talent et les idées à la portée de tous.",
   },
 ];
 
