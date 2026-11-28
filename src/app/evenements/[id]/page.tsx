@@ -6,8 +6,10 @@ import { connection } from "next/server";
 import { ArrowRight, CalendarDays, MapPin, Ticket } from "lucide-react";
 import { CorpsTexte } from "@/components/contenu/corps-texte";
 import { creerJetonFormulaire } from "@/lib/anti-robot";
+import { sessionMembre, visibilitesAutorisees } from "@/lib/autorisation";
 import { formaterDate, formaterDateHeure, formaterHeure, versChampDate } from "@/lib/dates";
-import { estTermine, formaterPrix } from "@/lib/evenements";
+import { estTermine, formaterPrix, LIBELLES_TARIF, ouvertAuPublic, ouvertAuxMembres, prixSelonTarif } from "@/lib/evenements";
+import { membreDeSession, placesPrises as compterPlacesPrises } from "@/lib/inscriptions";
 import { prisma } from "@/lib/prisma";
 import { FormulaireInscription } from "./formulaire-inscription";
 
@@ -37,29 +39,38 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   const maintenant = new Date();
 
+  // Un membre connecté voit aussi les événements réservés aux membres et s'y inscrit avec son compte.
+  const session = await sessionMembre();
   const evenement = await prisma.evenement.findFirst({
-    where: { id, visibilite: "PUBLIC" },
+    where: { id, visibilite: { in: visibilitesAutorisees(session) } },
     include: { formules: { where: { actif: true }, orderBy: { ordre: "asc" } } },
   });
   if (!evenement) notFound();
+  const mode = evenement.modeInscription;
+  const membre = await membreDeSession(session);
+  const avecCompte = membre !== null && ouvertAuxMembres(mode);
+  const tarif = avecCompte ? membre.tarif : "PUBLIC";
+  const reserveAuxMembres = mode === "MEMBRES" && !avecCompte;
 
   const passe = estTermine(evenement, maintenant);
   const enCours = !passe && evenement.dateDebut <= maintenant;
   const delaiDepasse = Boolean(evenement.dateLimiteInscription && evenement.dateLimiteInscription < maintenant);
 
-  const personnesInscrites = await prisma.ligneInscriptionPublique.aggregate({
-    where: { inscription: { evenementId: evenement.id } },
-    _sum: { personnes: true },
-  });
-  const placesPrises = personnesInscrites._sum.personnes ?? 0;
+  const placesPrises = await compterPlacesPrises(evenement.id);
   const placesRestantes = evenement.capacite ? Math.max(0, evenement.capacite - placesPrises) : null;
   const complet = placesRestantes !== null && placesRestantes <= 0;
 
   const inscriptionsOuvertes =
-    evenement.inscriptionPublique && !passe && !delaiDepasse && !complet && evenement.formules.length > 0;
+    mode !== "AUCUNE" &&
+    (avecCompte || ouvertAuPublic(mode)) &&
+    !passe &&
+    !delaiDepasse &&
+    !complet &&
+    evenement.formules.length > 0;
+  const tarifMembreDifferent = ouvertAuxMembres(mode) && evenement.formules.some((f) => f.prixMembre !== null);
 
   // Les formules gratuites (enfants) ne doivent pas afficher « Entrée gratuite » pour tout l’événement.
-  const prixPayants = evenement.formules.map((f) => Number(f.prix)).filter((prix) => prix > 0);
+  const prixPayants = evenement.formules.map((f) => prixSelonTarif(f, tarif)).filter((prix) => prix > 0);
   const prixMin =
     prixPayants.length > 0 ? Math.min(...prixPayants) : evenement.formules.length > 0 ? 0 : null;
   const jetonFormulaire = creerJetonFormulaire();
@@ -125,7 +136,13 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
                   </a>
                 ) : (
                   <span className="rounded-full bg-neutral-100 px-5 py-2.5 text-sm text-aura-ink/60">
-                    {complet ? "Complet" : passe ? "Événement terminé" : "Inscriptions fermées"}
+                    {complet
+                      ? "Complet"
+                      : passe
+                        ? "Événement terminé"
+                        : reserveAuxMembres
+                          ? "Réservé aux membres"
+                          : "Inscriptions fermées"}
                   </span>
                 )}
                 <a
@@ -137,9 +154,13 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
                 </a>
               </div>
 
-              <p className="mt-4 text-sm italic text-aura-ink/45">
-                Paiement par virement Interac · billet avec code QR envoyé après confirmation.
-              </p>
+              {mode !== "AUCUNE" && evenement.formules.length > 0 && (
+                <p className="mt-4 text-sm italic text-aura-ink/45">
+                  {tarif === "CONSEIL"
+                    ? "Membre du conseil : votre inscription est gratuite et votre billet envoyé aussitôt."
+                    : "Paiement par virement Interac · billet avec code QR envoyé après confirmation."}
+                </p>
+              )}
             </div>
 
             {visuel ? (
@@ -199,10 +220,20 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
                             {f.libelle}
                             {f.placesParFormule > 1 ? ` (${f.placesParFormule} pers.)` : ""}
                           </span>
-                          <span className="shrink-0 font-semibold text-aura-ink">{formaterPrix(f.prix)}</span>
+                          <span className="shrink-0 text-right font-semibold text-aura-ink">
+                            {mode === "MEMBRES" ? formaterPrix(prixSelonTarif(f, "MEMBRE")) : formaterPrix(f.prix)}
+                            {tarifMembreDifferent && mode !== "MEMBRES" && f.prixMembre !== null && (
+                              <span className="block text-xs font-normal text-aura-ink/55">
+                                Membres : {formaterPrix(f.prixMembre)}
+                              </span>
+                            )}
+                          </span>
                         </li>
                       ))}
                     </ul>
+                    {ouvertAuxMembres(mode) && (
+                      <p className="mt-2 text-xs text-aura-ink/55">Gratuit pour les membres du conseil d&rsquo;administration.</p>
+                    )}
                   </dd>
                 </div>
               )}
@@ -226,6 +257,7 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
           </aside>
         </div>
 
+        {mode !== "AUCUNE" && evenement.formules.length > 0 && (
         <section id="inscription" className="mt-14 scroll-mt-24">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-aura-maple">Inscription en ligne</p>
@@ -245,9 +277,21 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
                   formules={evenement.formules.map((f) => ({
                     id: f.id,
                     libelle: f.libelle,
-                    prix: Number(f.prix),
+                    prix: prixSelonTarif(f, tarif),
                     placesParFormule: f.placesParFormule,
                   }))}
+                  membre={
+                    avecCompte
+                      ? {
+                          prenom: membre.prenom,
+                          nom: membre.nom,
+                          courriel: membre.courriel,
+                          telephone: membre.telephone ?? "",
+                          tarif: LIBELLES_TARIF[tarif],
+                          gratuit: tarif === "CONSEIL",
+                        }
+                      : null
+                  }
                 />
               ) : (
                 <div className="rounded-2xl bg-neutral-50 px-6 py-8 text-center">
@@ -258,8 +302,20 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
                         ? "Cet événement est terminé"
                         : delaiDepasse
                           ? "La date limite d’inscription est dépassée"
-                          : "Les inscriptions ne sont pas ouvertes"}
+                          : reserveAuxMembres
+                            ? "Inscriptions réservées aux membres"
+                            : "Les inscriptions ne sont pas ouvertes"}
                   </p>
+                  {reserveAuxMembres && !passe && (
+                    <p className="mt-4">
+                      <Link
+                        href={`/connexion?callbackUrl=${encodeURIComponent(`/evenements/${evenement.id}`)}`}
+                        className="inline-flex items-center gap-2 rounded-full bg-aura-maple px-5 py-2.5 text-sm font-semibold text-white hover:bg-aura-maple-dark"
+                      >
+                        Me connecter pour m&rsquo;inscrire
+                      </Link>
+                    </p>
+                  )}
                   <p className="mt-2 text-sm text-aura-ink/65">
                     Pour toute question, écrivez-nous à{" "}
                     <a href="mailto:contact@laura-ca.com" className="font-semibold text-aura-maple underline">
@@ -272,6 +328,7 @@ export default async function EvenementPage({ params }: { params: Promise<{ id: 
             </div>
           </div>
         </section>
+        )}
       </section>
     </div>
   );

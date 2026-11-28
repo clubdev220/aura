@@ -1,8 +1,10 @@
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import { EtatVide, Pastille } from "@/components/admin/ui";
 import { CarteEvenement } from "@/components/contenu/carte-evenement";
 import { sessionMembre, visibilitesAutorisees } from "@/lib/autorisation";
 import { analyserDate, versChampDate } from "@/lib/dates";
+import { ouvertAuxMembres } from "@/lib/evenements";
 import { prisma } from "@/lib/prisma";
 import { BoutonParticipation } from "./bouton-participation";
 
@@ -21,7 +23,14 @@ export default async function EvenementsMembresPage() {
         OR: [{ dateFin: { gte: maintenant } }, { dateFin: null, dateDebut: { gte: debutJournee } }],
       },
       orderBy: { dateDebut: "asc" },
-      include: { _count: { select: { inscriptions: true } }, inscriptions: { where: { membre: { userId: session.user.id } }, select: { id: true } } },
+      include: {
+        _count: { select: { inscriptions: true, formules: { where: { actif: true } } } },
+        inscriptions: { where: { membre: { userId: session.user.id } }, select: { id: true } },
+        inscriptionsPubliques: {
+          where: { membre: { userId: session.user.id }, statut: { not: "ANNULEE" } },
+          select: { code: true, statut: true },
+        },
+      },
     }),
     prisma.evenement.findMany({
       where: {
@@ -54,7 +63,34 @@ export default async function EvenementsMembresPage() {
               )}
               <CarteEvenement evenement={e} />
               <div className="-mt-4 mb-8">
-                <BoutonParticipation evenementId={e.id} inscrit={e.inscriptions.length > 0} participants={e._count.inscriptions} />
+                {e.inscriptionsPubliques.length > 0 ? (
+                  <p className="text-sm text-black/70">
+                    <Pastille couleur={e.inscriptionsPubliques[0].statut === "PAYEE" ? "vert" : "or"}>
+                      {e.inscriptionsPubliques[0].statut === "PAYEE" ? "Vous êtes inscrit(e)" : "Inscription en attente de paiement"}
+                    </Pastille>{" "}
+                    <Link
+                      href={`/evenements/${e.id}/billet/${e.inscriptionsPubliques[0].code}`}
+                      className="font-medium text-aura-navy underline underline-offset-2"
+                    >
+                      {e.inscriptionsPubliques[0].statut === "PAYEE" ? "Voir mon billet" : "Voir ma réservation"}
+                    </Link>
+                  </p>
+                ) : !ouvertAuxMembres(e.modeInscription) ? (
+                  e.modeInscription === "PUBLIC" ? (
+                    <Link href={`/evenements/${e.id}#inscription`} className="text-sm font-medium text-aura-navy underline underline-offset-2">
+                      S&rsquo;inscrire sur la page de l&rsquo;événement
+                    </Link>
+                  ) : null
+                ) : e._count.formules > 0 ? (
+                  <Link
+                    href={`/evenements/${e.id}#inscription`}
+                    className="inline-flex items-center rounded-md bg-aura-navy px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
+                  >
+                    Réserver ma place
+                  </Link>
+                ) : (
+                  <BoutonParticipation evenementId={e.id} inscrit={e.inscriptions.length > 0} participants={e._count.inscriptions} />
+                )}
               </div>
             </div>
           ))}

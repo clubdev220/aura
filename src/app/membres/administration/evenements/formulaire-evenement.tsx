@@ -3,19 +3,37 @@ import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { CLASSE_CHAMP, CLASSE_LIBELLE } from "@/components/admin/ui";
 import { LIBELLES_VISIBILITE, PLAN_NB_ANNEES, libelleAnneePlan } from "@/lib/contenu";
 import { versChampDateHeure } from "@/lib/dates";
-import { formulesVersTexte } from "@/lib/evenements";
 import { creerEvenementAction, modifierEvenementAction } from "./actions";
+import { EditeurInscriptions, type FormuleEditable } from "./editeur-formules";
 
-type EvenementAvecFormules = Evenement & { formules: FormuleEvenement[] };
+type EvenementAvecFormules = Evenement & { formules: (FormuleEvenement & { _count?: { lignes: number } })[] };
+
+const CLASSE_SECTION = "space-y-4 rounded-lg border border-black/10 p-5";
+const CLASSE_TITRE_SECTION = "px-1 text-base font-semibold text-aura-navy";
+
+const montantVersChamp = (v: { toString(): string } | null) => (v === null ? "" : String(Number(v.toString())).replace(".", ","));
 
 export function FormulaireEvenement({ evenement }: { evenement?: EvenementAvecFormules }) {
+  const formules: FormuleEditable[] = (evenement?.formules ?? []).map((f) => ({
+    id: f.id,
+    libelle: f.libelle,
+    prix: montantVersChamp(f.prix),
+    prixMembre: montantVersChamp(f.prixMembre),
+    placesParFormule: String(f.placesParFormule),
+    actif: f.actif,
+    utilisee: (f._count?.lignes ?? 0) > 0,
+  }));
+
   return (
     <FormulaireAction
       action={evenement ? modifierEvenementAction : creerEvenementAction}
       libelleBouton={evenement ? "Enregistrer les modifications" : "Créer l'événement"}
-      className="mt-6 space-y-5 rounded-lg border border-black/10 p-5"
+      className="mt-6 space-y-6"
     >
       {evenement && <input type="hidden" name="id" value={evenement.id} />}
+
+      <fieldset className={CLASSE_SECTION}>
+      <legend className={CLASSE_TITRE_SECTION}>1. Informations</legend>
 
       <div>
         <label htmlFor="titre" className={CLASSE_LIBELLE}>
@@ -68,6 +86,10 @@ export function FormulaireEvenement({ evenement }: { evenement?: EvenementAvecFo
         </div>
       </div>
 
+      </fieldset>
+
+      <fieldset className={CLASSE_SECTION}>
+      <legend className={CLASSE_TITRE_SECTION}>2. Images</legend>
       <div>
         <label htmlFor="image" className={CLASSE_LIBELLE}>
           Affiche officielle <span className="font-normal text-black/50">(facultatif)</span>
@@ -102,6 +124,10 @@ export function FormulaireEvenement({ evenement }: { evenement?: EvenementAvecFo
         </p>
       </div>
 
+      </fieldset>
+
+      <fieldset className={CLASSE_SECTION}>
+      <legend className={CLASSE_TITRE_SECTION}>3. Présentation</legend>
       <div>
         <label htmlFor="description" className={CLASSE_LIBELLE}>
           Description
@@ -121,25 +147,20 @@ export function FormulaireEvenement({ evenement }: { evenement?: EvenementAvecFo
             </option>
           ))}
         </select>
+        <p className="mt-1 text-xs text-black/50">
+          Les inscriptions du grand public exigent la visibilité « Public ».
+        </p>
       </div>
+      </fieldset>
 
-      <fieldset className="space-y-4 rounded-md border border-black/10 p-4">
-        <legend className="px-1 text-sm font-semibold text-aura-navy">Inscriptions publiques</legend>
-        <label className="flex items-start gap-2 text-sm text-black/70">
-          <input
-            type="checkbox"
-            name="inscriptionPublique"
-            value="oui"
-            defaultChecked={evenement?.inscriptionPublique}
-            className="mt-0.5 h-4 w-4 accent-aura-navy"
-          />
-          <span>Ouvrir les inscriptions au grand public, sans compte membre.</span>
-        </label>
+      <fieldset className={CLASSE_SECTION}>
+        <legend className={CLASSE_TITRE_SECTION}>4. Inscriptions et tarifs</legend>
+        <EditeurInscriptions modeInitial={evenement?.modeInscription ?? "MEMBRES"} formulesInitiales={formules} />
 
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
             <label htmlFor="capacite" className={CLASSE_LIBELLE}>
-              Capacité <span className="font-normal text-black/50">(facultatif)</span>
+              Capacité totale <span className="font-normal text-black/50">(facultatif)</span>
             </label>
             <input
               id="capacite"
@@ -151,6 +172,7 @@ export function FormulaireEvenement({ evenement }: { evenement?: EvenementAvecFo
               className={CLASSE_CHAMP}
               placeholder="Aucune limite"
             />
+            <p className="mt-1 text-xs text-black/50">Nombre de personnes, membres et public confondus.</p>
           </div>
           <div>
             <label htmlFor="dateLimiteInscription" className={CLASSE_LIBELLE}>
@@ -164,24 +186,6 @@ export function FormulaireEvenement({ evenement }: { evenement?: EvenementAvecFo
               className={CLASSE_CHAMP}
             />
           </div>
-        </div>
-
-        <div>
-          <label htmlFor="formules" className={CLASSE_LIBELLE}>
-            Formules et tarifs
-          </label>
-          <textarea
-            id="formules"
-            name="formules"
-            rows={5}
-            defaultValue={formulesVersTexte(evenement?.formules ?? [])}
-            className={CLASSE_CHAMP}
-            placeholder={"Forfait solo | 60 | 1\nForfait couple | 100 | 2\nEnfant (0 à 11 ans) | 0 | 1"}
-          />
-          <p className="mt-1 text-xs text-black/50">
-            Une formule par ligne : « Libellé | Prix en dollars | Nombre de personnes ». Le nombre de personnes est
-            facultatif (1 par défaut). Un prix de 0 affiche « Gratuit ».
-          </p>
         </div>
       </fieldset>
 

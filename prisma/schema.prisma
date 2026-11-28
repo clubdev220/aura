@@ -92,6 +92,21 @@ enum StatutInscriptionPublique {
   ANNULEE
 }
 
+// Qui peut s'inscrire à un événement.
+enum ModeInscription {
+  AUCUNE
+  MEMBRES
+  MEMBRES_ET_PUBLIC
+  PUBLIC
+}
+
+// Tarif appliqué à une inscription : public, membre actif, ou membre du conseil (gratuit).
+enum TarifInscription {
+  PUBLIC
+  MEMBRE
+  CONSEIL
+}
+
 enum StatutPublication {
   BROUILLON
   PUBLIE
@@ -153,6 +168,7 @@ model Membre {
   notifActualites   Boolean @default(true)
   notifDocuments    Boolean @default(true)
   inscriptions      InscriptionEvenement[]
+  inscriptionsBillets InscriptionPubliqueEvenement[]
 
   rolesCA     RoleCA[]
   cotisations Cotisation[]
@@ -217,7 +233,9 @@ model Evenement {
   // Étape 4
   updatedAt DateTime @default(now()) @updatedAt
 
-  // Inscriptions ouvertes au grand public (non-membres), avec formules et capacité facultative.
+  // Qui peut s'inscrire (voir ModeInscription). inscriptionPublique est tenu à jour pour compatibilité :
+  // vrai quand le grand public peut s'inscrire.
+  modeInscription       ModeInscription @default(MEMBRES)
   inscriptionPublique   Boolean   @default(false)
   capacite              Int?
   dateLimiteInscription DateTime?
@@ -235,6 +253,8 @@ model FormuleEvenement {
   evenement   Evenement @relation(fields: [evenementId], references: [id], onDelete: Cascade)
   libelle     String
   prix        Decimal  @db.Decimal(10, 2)
+  // Prix pour les membres actifs (vide = même prix que le public). Les membres du conseil ne paient pas.
+  prixMembre  Decimal? @db.Decimal(10, 2)
   // Nombre de personnes couvertes par une unité de cette formule (ex. forfait couple = 2).
   placesParFormule Int @default(1)
   ordre       Int      @default(0)
@@ -271,9 +291,17 @@ model InscriptionPubliqueEvenement {
   billetEnvoyeLe DateTime?
   notePaiement  String?
 
+  // Membre inscrit avec son compte (vide pour le grand public) et tarif appliqué.
+  membreId      String?
+  membre        Membre?                    @relation(fields: [membreId], references: [id], onDelete: SetNull)
+  tarif         TarifInscription           @default(PUBLIC)
+  // Inscription saisie par l'équipe (téléphone, sur place).
+  saisieManuelle Boolean                   @default(false)
+
   lignes LigneInscriptionPublique[]
 
   @@unique([evenementId, courriel])
+  @@index([membreId])
   @@index([evenementId, createdAt])
   @@index([evenementId, statut])
 }

@@ -19,14 +19,26 @@ const classeChamp =
 
 const MAX_PAR_FORMULE = 20;
 
+/** Membre connecté : il s'inscrit avec son compte, ses coordonnées ne sont pas redemandées. */
+type MembreConnecte = {
+  prenom: string;
+  nom: string;
+  courriel: string;
+  telephone: string;
+  tarif: string;
+  gratuit: boolean;
+};
+
 export function FormulaireInscription({
   evenementId,
   formules,
   jetonFormulaire,
+  membre,
 }: {
   evenementId: string;
   formules: Formule[];
   jetonFormulaire: string;
+  membre?: MembreConnecte | null;
 }) {
   const [etat, action, enCours] = useActionState(inscrireEvenementAction, undefined);
   const v = etat?.valeurs;
@@ -73,7 +85,7 @@ export function FormulaireInscription({
 
         {!etat.succes.paye && etat.succes.instructions && (
           <div className="mt-5 rounded-lg bg-aura-honey/15 px-4 py-3 text-sm leading-relaxed text-aura-ink/80">
-            <p className="font-semibold text-aura-ink">Paiement à effectuer</p>
+            <p className="font-semibold text-aura-ink">Modalités de paiement</p>
             <p className="mt-1 whitespace-pre-line">{etat.succes.instructions}</p>
             <p className="mt-2 text-xs text-aura-ink/60">
               Votre billet avec code QR deviendra valable dès que L&rsquo;AURA aura confirmé le paiement.
@@ -188,13 +200,28 @@ export function FormulaireInscription({
           <p className="font-display text-xl font-bold text-aura-honey">Total : {formaterMontant(total)}</p>
         </div>
         <p className="mt-3 text-xs leading-relaxed text-aura-ink/55">
-          Le paiement se fait par virement Interac après l&rsquo;inscription. Votre billet avec code QR vous est transmis
-          dès que le paiement est confirmé par L&rsquo;AURA.
+          {membre?.gratuit
+            ? "En tant que membre du conseil d’administration, votre inscription est gratuite : votre billet avec code QR vous est envoyé aussitôt."
+            : "Après votre inscription, un membre de l’équipe de L’AURA vous contactera pour le paiement par virement Interac. Votre billet avec code QR vous est transmis dès que le paiement est confirmé."}
         </p>
       </fieldset>
 
       <fieldset className="space-y-5">
         <legend className="font-display text-xl font-bold text-aura-ink">2. Vos coordonnées</legend>
+        {membre ? (
+          <div className="rounded-xl bg-neutral-50 p-4 text-sm text-aura-ink/75">
+            <p>
+              Vous vous inscrivez avec votre compte membre :{" "}
+              <span className="font-semibold text-aura-ink">
+                {membre.prenom} {membre.nom}
+              </span>{" "}
+              ({membre.courriel}).
+            </p>
+            <p className="mt-1">
+              Tarif appliqué : <span className="font-semibold text-aura-ink">{membre.tarif}</span>
+            </p>
+          </div>
+        ) : (
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label htmlFor="inscription-prenom" className={classeLibelle}>
@@ -239,20 +266,21 @@ export function FormulaireInscription({
               className={classeChamp}
             />
           </div>
-          <div>
-            <label htmlFor="inscription-telephone" className={classeLibelle}>
-              Téléphone <span className="font-normal normal-case tracking-normal text-aura-ink/40">(facultatif)</span>
-            </label>
-            <input
-              id="inscription-telephone"
-              name="telephone"
-              type="tel"
-              autoComplete="tel"
-              maxLength={30}
-              defaultValue={v?.telephone}
-              className={classeChamp}
-            />
-          </div>
+        </div>
+        )}
+        <div className="sm:w-1/2">
+          <label htmlFor="inscription-telephone" className={classeLibelle}>
+            Téléphone <span className="font-normal normal-case tracking-normal text-aura-ink/40">(facultatif)</span>
+          </label>
+          <input
+            id="inscription-telephone"
+            name="telephone"
+            type="tel"
+            autoComplete="tel"
+            maxLength={30}
+            defaultValue={v?.telephone ?? membre?.telephone}
+            className={classeChamp}
+          />
         </div>
         <div>
           <label htmlFor="inscription-message" className={classeLibelle}>
@@ -271,13 +299,15 @@ export function FormulaireInscription({
         </div>
       </fieldset>
 
-      <label className="flex gap-3 rounded-xl bg-neutral-50 p-4 text-sm leading-relaxed text-aura-ink/75">
-        <input type="checkbox" name="consentement" value="oui" required className="mt-0.5 h-4 w-4 shrink-0 accent-aura-maple" />
-        <span>
-          J&rsquo;accepte que L&rsquo;AURA conserve ces renseignements pour gérer mon inscription et me contacter au sujet de
-          l&rsquo;événement. Ils ne sont jamais transmis à des tiers.
-        </span>
-      </label>
+      {!membre && (
+        <label className="flex gap-3 rounded-xl bg-neutral-50 p-4 text-sm leading-relaxed text-aura-ink/75">
+          <input type="checkbox" name="consentement" value="oui" required className="mt-0.5 h-4 w-4 shrink-0 accent-aura-maple" />
+          <span>
+            J&rsquo;accepte que L&rsquo;AURA conserve ces renseignements pour gérer mon inscription et me contacter au sujet
+            de l&rsquo;événement. Ils ne sont jamais transmis à des tiers.
+          </span>
+        </label>
+      )}
 
       <div aria-live="polite" role="status">
         {etat?.erreur && (
