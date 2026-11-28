@@ -3,6 +3,7 @@
 //   curl -fsS -X POST -H "Authorization: Bearer $TACHES_SECRET" https://…/api/taches/quotidiennes
 
 import { timingSafeEqual } from "node:crypto";
+import { urlBillet } from "@/lib/billets";
 import { delaiGraceJours, formaterMontant, marquerRetards } from "@/lib/cotisations";
 import { envoyerRappelCotisation, envoyerRappelEvenement, envoyerResumeRetards } from "@/lib/notifications";
 import { prisma } from "@/lib/prisma";
@@ -70,14 +71,19 @@ export async function POST(request: Request) {
   }
 
   // 3. Rappel des événements qui commencent dans les 36 prochaines heures.
-  const inscriptions = await prisma.inscriptionEvenement.findMany({
-    where: { rappelEnvoyeLe: null, evenement: { dateDebut: { gt: new Date(maintenant), lte: new Date(maintenant + 36 * 60 * 60 * 1000) } }, membre: { statut: "ACTIF" } },
-    include: { evenement: true, membre: { select: { prenom: true, user: { select: { email: true } } } } },
+  // Billets confirmés (payés ou gratuits) : membres et grand public.
+  const inscriptions = await prisma.inscriptionPubliqueEvenement.findMany({
+    where: {
+      statut: "PAYEE",
+      rappelEnvoyeLe: null,
+      evenement: { dateDebut: { gt: new Date(maintenant), lte: new Date(maintenant + 36 * 60 * 60 * 1000) } },
+    },
+    include: { evenement: true },
   });
   for (const i of inscriptions) {
     await essayer(
-      () => envoyerRappelEvenement({ prenom: i.membre.prenom, courriel: i.membre.user.email }, i.evenement),
-      () => prisma.inscriptionEvenement.update({ where: { id: i.id }, data: { rappelEnvoyeLe: new Date() } }),
+      () => envoyerRappelEvenement({ prenom: i.prenom, courriel: i.courriel }, i.evenement, urlBillet(i.evenementId, i.code)),
+      () => prisma.inscriptionPubliqueEvenement.update({ where: { id: i.id }, data: { rappelEnvoyeLe: new Date() } }),
       "rappelsEvenement",
     );
   }

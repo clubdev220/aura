@@ -97,6 +97,10 @@ export async function genererBilletPdf(i: InscriptionBillet): Promise<Uint8Array
     yG -= 16;
     ecrire(`${l.quantite} × ${l.formule.libelle} (${l.personnes} pers.)`, 60, yG);
   }
+  if (i.placesHorsFormule > 0) {
+    yG -= 16;
+    ecrire(`Participation (${i.placesHorsFormule} pers.)`, 60, yG);
+  }
   yG -= 30;
   ecrire("Tarif", 60, yG, { taille: 10, couleur: GRIS });
   yG -= 16;

@@ -11,6 +11,7 @@ import { analyserFormules, ouvertAuPublic, type FormuleSaisie } from "@/lib/even
 import type { ModeInscription, Prisma } from "@/generated/prisma/client";
 import { Prisma as PrismaErreurs } from "@/generated/prisma/client";
 import { estCheminImageValide } from "@/lib/images-evenements";
+import { validerEntreeParId } from "@/lib/accueil";
 import { prisma } from "@/lib/prisma";
 import { notifierAnnonce, notifierEvenementAnnule, notifierEvenementModifie } from "@/lib/notifications";
 
@@ -211,7 +212,7 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
       dateDebut: true,
       dateFin: true,
       lieu: true,
-      inscriptions: { select: { membre: { select: { prenom: true, user: { select: { email: true } } } } } },
+      inscriptionsPubliques: { where: { statut: { not: "ANNULEE" } }, select: { prenom: true, courriel: true } },
     },
   });
   if (!existant) return { erreur: "Événement introuvable." };
@@ -252,7 +253,7 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
   if (change) {
     notifierEvenementModifie(
       { titre: d.titre, dateDebut: d.dateDebut, dateFin: d.dateFin, lieu: d.lieu || null },
-      existant.inscriptions.map((i) => ({ prenom: i.membre.prenom, courriel: i.membre.user.email })),
+      existant.inscriptionsPubliques,
     );
   }
   revaliderEvenements();
@@ -267,7 +268,12 @@ export async function supprimerEvenementAction(_etat: EtatFormulaire, formData: 
 
   const evenement = await prisma.evenement.findUnique({
     where: { id: id.data },
-    select: { id: true, titre: true, dateDebut: true, inscriptions: { select: { membre: { select: { prenom: true, user: { select: { email: true } } } } } } },
+    select: {
+      id: true,
+      titre: true,
+      dateDebut: true,
+      inscriptionsPubliques: { where: { statut: { not: "ANNULEE" } }, select: { prenom: true, courriel: true } },
+    },
   });
   if (!evenement) return { erreur: "Événement introuvable (déjà supprimé ?)." };
 
@@ -282,7 +288,7 @@ export async function supprimerEvenementAction(_etat: EtatFormulaire, formData: 
     notifierEvenementAnnule(
       evenement.titre,
       evenement.dateDebut,
-      evenement.inscriptions.map((i) => ({ prenom: i.membre.prenom, courriel: i.membre.user.email })),
+      evenement.inscriptionsPubliques,
     );
   }
 
@@ -294,47 +300,12 @@ export async function supprimerEvenementAction(_etat: EtatFormulaire, formData: 
 
 const schemaInscriptionId = z.string().trim().min(1).max(50);
 
-function revaliderInscription(evenementId: string, code?: string) {
-  revalidatePath("/membres/administration/inscriptions");
-  revalidatePath(`/membres/administration/inscriptions/${evenementId}`);
-  revalidatePath(`/evenements/${evenementId}`);
-  if (code) revalidatePath(`/evenements/${evenementId}/billet/${code}`);
-}
 
 export async function marquerBilletUtiliseAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  const session = await exigerPermission("evenements.gerer");
+  const session = await exigerPermission("evenements.accueil");
   const id = schemaInscriptionId.safeParse(formData.get("inscriptionId"));
   if (!id.success) return { erreur: "Inscription introuvable." };
-
-  const inscription = await prisma.inscriptionPubliqueEvenement.findUnique({
-    where: { id: id.data },
-    select: {
-      id: true,
-      prenom: true,
-      nom: true,
-      code: true,
-      statut: true,
-      utiliseeLe: true,
-      evenementId: true,
-    },
-  });
-  if (!inscription) return { erreur: "Inscription introuvable." };
-  if (inscription.statut === "ANNULEE") return { erreur: "Cette inscription est annulée." };
-  if (inscription.statut !== "PAYEE") return { erreur: "Le paiement n'est pas encore confirmé." };
-  if (inscription.utiliseeLe) return { succes: "Ce billet a déjà été scanné." };
-
-  const resultat = await prisma.inscriptionPubliqueEvenement.updateMany({
-    where: { id: inscription.id, statut: "PAYEE", utiliseeLe: null },
-    data: { utiliseeLe: new Date() },
-  });
-  if (resultat.count === 0) return { erreur: "Ce billet vient d'être utilisé sur un autre appareil." };
-
-  await journaliser(session, "evenement.billet.utilise", {
-    type: "inscription-publique",
-    id: inscription.id,
-    libelle: `${inscription.prenom} ${inscription.nom}`,
-  }, { code: inscription.code });
-
-  revaliderInscription(inscription.evenementId, inscription.code);
-  return { succes: `Entrée validée pour ${inscription.prenom} ${inscription.nom}.` };
+  const r = await validerEntreeParId(session, id.data);
+  if (r.etat === "ok") return { succes: `Entrée validée pour ${r.nom}.` };
+  return { erreur: r.etat === "paiement" ? `Paiement non reçu (${r.montant}).` : r.message };
 }

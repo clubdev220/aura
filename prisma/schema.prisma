@@ -130,6 +130,7 @@ model User {
   jetonsReinitialisation JetonReinitialisation[]
   actionsJournal         JournalAction[]
   demandesTraitees       DemandeAdhesion[] @relation("DemandeTraitee")
+  entreesValidees        InscriptionPubliqueEvenement[] @relation("EntreeValidee")
   cotisationsValidees    Cotisation[]      @relation("CotisationValidee")
 }
 
@@ -286,8 +287,10 @@ model InscriptionPubliqueEvenement {
   montantTotal  Decimal                    @db.Decimal(10, 2) @default(0)
   payeeLe       DateTime?
   annuleeLe     DateTime?
-  // Date du scan du billet à l'entrée (un billet ne sert qu'une fois).
+  // Date du scan du billet à l'entrée (un billet ne sert qu'une fois) et personne qui l'a validé.
   utiliseeLe    DateTime?
+  valideeParId  String?
+  valideePar    User?                      @relation("EntreeValidee", fields: [valideeParId], references: [id], onDelete: SetNull)
   billetEnvoyeLe DateTime?
   notePaiement  String?
 
@@ -297,6 +300,10 @@ model InscriptionPubliqueEvenement {
   tarif         TarifInscription           @default(PUBLIC)
   // Inscription saisie par l'équipe (téléphone, sur place).
   saisieManuelle Boolean                   @default(false)
+  // Places sans formule : participation gratuite d'un membre (« Je participe »).
+  placesHorsFormule Int                    @default(0)
+  // Rappel envoyé la veille de l'événement (tâche quotidienne).
+  rappelEnvoyeLe DateTime?
 
   lignes LigneInscriptionPublique[]
 
@@ -442,7 +449,8 @@ model Parametre {
   updatedAt DateTime @updatedAt
 }
 
-// Lot D — inscription d'un membre à un événement (« Je participe »)
+// Lot D — ancienne inscription « Je participe » (sans billet). Remplacée par un billet gratuit
+// (InscriptionPubliqueEvenement avec placesHorsFormule) ; table conservée pour l'historique.
 model InscriptionEvenement {
   id          String    @id @default(cuid())
   evenementId String

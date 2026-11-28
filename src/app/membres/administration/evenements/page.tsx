@@ -14,7 +14,7 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
     orderBy: { dateDebut: "desc" },
     include: {
       _count: {
-        select: { inscriptions: true, inscriptionsPubliques: { where: { statut: { not: "ANNULEE" } } } },
+        select: { inscriptionsPubliques: { where: { statut: { not: "ANNULEE" } } } },
       },
     },
   });
@@ -54,7 +54,7 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
                   <p className="text-xs text-black/50">
                     {formaterDateHeure(e.dateDebut)}
                     {e.lieu ? ` · ${e.lieu}` : ""}
-                    {` · ${e._count.inscriptions + e._count.inscriptionsPubliques} inscription(s)`}
+                    {` · ${e._count.inscriptionsPubliques} inscription(s)`}
                   </p>
                 </div>
                 <div className="flex shrink-0 gap-4">
