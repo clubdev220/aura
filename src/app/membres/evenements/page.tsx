@@ -51,7 +51,7 @@ export default async function EvenementsMembresPage() {
       {aVenir.length === 0 ? (
         <EtatVide titre="Aucun événement à venir." />
       ) : (
-        <div className="mt-6">
+        <div className="mt-6 space-y-6">
           {aVenir.map((e) => (
             <div key={e.id}>
               {e.visibilite !== "PUBLIC" && (
@@ -61,37 +61,39 @@ export default async function EvenementsMembresPage() {
                   </Pastille>
                 </div>
               )}
-              <CarteEvenement evenement={e} />
-              <div className="-mt-4 mb-8">
-                {e.inscriptionsPubliques.length > 0 ? (
-                  <p className="text-sm text-black/70">
-                    <Pastille couleur={e.inscriptionsPubliques[0].statut === "PAYEE" ? "vert" : "or"}>
-                      {e.inscriptionsPubliques[0].statut === "PAYEE" ? "Vous êtes inscrit(e)" : "Inscription en attente de paiement"}
-                    </Pastille>{" "}
+              <CarteEvenement
+                evenement={e}
+                action={
+                  e.inscriptionsPubliques.length > 0 ? (
+                    <p className="flex flex-wrap items-center gap-2 text-sm text-black/70">
+                      <Pastille couleur={e.inscriptionsPubliques[0].statut === "PAYEE" ? "vert" : "or"}>
+                        {e.inscriptionsPubliques[0].statut === "PAYEE" ? "Vous êtes inscrit(e)" : "Inscription en attente de paiement"}
+                      </Pastille>{" "}
+                      <Link
+                        href={`/evenements/${e.id}/billet/${e.inscriptionsPubliques[0].code}`}
+                        className="font-medium text-aura-navy underline underline-offset-2"
+                      >
+                        {e.inscriptionsPubliques[0].statut === "PAYEE" ? "Voir mon billet" : "Voir ma réservation"}
+                      </Link>
+                    </p>
+                  ) : !ouvertAuxMembres(e.modeInscription) ? (
+                    e.modeInscription === "PUBLIC" ? (
+                      <Link href={`/evenements/${e.id}#inscription`} className="text-sm font-medium text-aura-navy underline underline-offset-2">
+                        S&rsquo;inscrire sur la page de l&rsquo;événement
+                      </Link>
+                    ) : null
+                  ) : e._count.formules > 0 ? (
                     <Link
-                      href={`/evenements/${e.id}/billet/${e.inscriptionsPubliques[0].code}`}
-                      className="font-medium text-aura-navy underline underline-offset-2"
+                      href={`/evenements/${e.id}#inscription`}
+                      className="inline-flex items-center rounded-full bg-aura-navy px-5 py-2 text-sm font-semibold text-white hover:opacity-90"
                     >
-                      {e.inscriptionsPubliques[0].statut === "PAYEE" ? "Voir mon billet" : "Voir ma réservation"}
+                      Réserver ma place
                     </Link>
-                  </p>
-                ) : !ouvertAuxMembres(e.modeInscription) ? (
-                  e.modeInscription === "PUBLIC" ? (
-                    <Link href={`/evenements/${e.id}#inscription`} className="text-sm font-medium text-aura-navy underline underline-offset-2">
-                      S&rsquo;inscrire sur la page de l&rsquo;événement
-                    </Link>
-                  ) : null
-                ) : e._count.formules > 0 ? (
-                  <Link
-                    href={`/evenements/${e.id}#inscription`}
-                    className="inline-flex items-center rounded-md bg-aura-navy px-4 py-2 text-sm font-semibold text-white hover:opacity-90"
-                  >
-                    Réserver ma place
-                  </Link>
-                ) : (
-                  <BoutonParticipation evenementId={e.id} inscrit={e.inscriptions.length > 0} participants={e._count.inscriptions} />
-                )}
-              </div>
+                  ) : (
+                    <BoutonParticipation evenementId={e.id} inscrit={e.inscriptions.length > 0} participants={e._count.inscriptions} />
+                  )
+                }
+              />
             </div>
           ))}
         </div>
@@ -100,7 +102,7 @@ export default async function EvenementsMembresPage() {
       {passes.length > 0 && (
         <>
           <h2 className="mt-12 font-semibold text-aura-navy">Récemment passés</h2>
-          <div className="mt-6">
+          <div className="mt-6 space-y-4">
             {passes.map((e) => (
               <CarteEvenement key={e.id} evenement={e} passe compacte />
             ))}
