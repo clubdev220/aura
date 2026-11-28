@@ -8,6 +8,7 @@ import { CATEGORIES_COTISATION, LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import { LIBELLES_POSTE } from "@/lib/contenu";
 import { formaterMontant, LIBELLES_MODE_PAIEMENT } from "@/lib/cotisations";
 import { formaterDate, formaterDateHeure } from "@/lib/dates";
+import { chargerInscriptionPourBillet, genererBilletPdf } from "@/lib/billet-pdf";
 import { formaterPrix } from "@/lib/evenements";
 import { courrielInterne, envoyerCourriel, gabarit } from "@/lib/email";
 import { lireParametre } from "@/lib/parametres";
@@ -357,10 +358,19 @@ export function notifierBilletPret(d: {
   /** Inscription gratuite (aucun paiement à confirmer). */
   gratuit?: boolean;
 }) {
-  planifier("billet prêt", () =>
-    envoyerCourriel({
+  planifier("billet prêt", async () => {
+    // Billet PDF avec code QR en pièce jointe (envoi sans pièce jointe si la fabrication échoue).
+    let pieces: { nom: string; contenu: Uint8Array; mime: string }[] = [];
+    try {
+      const inscription = await chargerInscriptionPourBillet(d.code);
+      if (inscription) pieces = [{ nom: `billet-${d.code}.pdf`, contenu: await genererBilletPdf(inscription), mime: "application/pdf" }];
+    } catch (e) {
+      console.error("Billet PDF : fabrication impossible", e);
+    }
+    await envoyerCourriel({
       a: d.courriel,
       type: "evenement.billet.pret",
+      pieces,
       sujet: `Votre billet est prêt : ${d.evenement.titre}`,
       ...gabarit({
         titre: d.gratuit ? "Inscription confirmée — voici votre billet" : "Paiement confirmé — voici votre billet",
@@ -371,13 +381,13 @@ export function notifierBilletPret(d: {
             : `Votre paiement pour « ${d.evenement.titre} » est confirmé. Merci !`,
           descriptionEvenement(d.evenement),
           `Code de votre billet : ${d.code}`,
-          "Présentez le code QR affiché sur votre billet à l'entrée. Il ne peut être scanné qu'une seule fois.",
+          "Votre billet est joint à ce courriel au format PDF. Présentez son code QR à l'entrée, imprimé ou sur votre téléphone : il ne peut être scanné qu'une seule fois.",
         ],
-        bouton: { libelle: "Ouvrir mon billet et mon code QR", url: d.urlBillet },
-        note: "Conservez ce courriel ou ajoutez la page du billet à votre écran d'accueil : elle reste accessible sans compte.",
+        bouton: { libelle: "Ouvrir mon billet en ligne", url: d.urlBillet },
+        note: "Conservez ce courriel : le billet en ligne reste accessible sans compte.",
       }),
-    }),
-  );
+    });
+  });
 }
 
 /** Prévenir le participant que son inscription est annulée. */

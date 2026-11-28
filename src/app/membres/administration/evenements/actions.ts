@@ -10,6 +10,7 @@ import { analyserDateHeure } from "@/lib/dates";
 import { analyserFormules, ouvertAuPublic, type FormuleSaisie } from "@/lib/evenements";
 import type { ModeInscription, Prisma } from "@/generated/prisma/client";
 import { Prisma as PrismaErreurs } from "@/generated/prisma/client";
+import { estCheminImageValide } from "@/lib/images-evenements";
 import { prisma } from "@/lib/prisma";
 import { notifierAnnonce, notifierEvenementAnnule, notifierEvenementModifie } from "@/lib/notifications";
 
@@ -31,18 +32,12 @@ const schemaEvenement = z
       .string()
       .trim()
       .max(500, "Le chemin de l'image est trop long.")
-      .refine(
-        (v) => v === "" || (v.startsWith("/") && !v.startsWith("//")),
-        "Indiquez un chemin commençant par / (ex. /images/evenements/mon-image.jpg).",
-      ),
+      .refine((v) => v === "" || estCheminImageValide(v), "Image invalide : téléversez-la de nouveau."),
     imageCarte: z
       .string()
       .trim()
       .max(500, "Le chemin de l'image est trop long.")
-      .refine(
-        (v) => v === "" || (v.startsWith("/") && !v.startsWith("//")),
-        "Indiquez un chemin commençant par / (ex. /images/evenements/mon-image.jpg).",
-      ),
+      .refine((v) => v === "" || estCheminImageValide(v), "Image invalide : téléversez-la de nouveau."),
     anneePlan: z
       .string()
       .transform((v) => (v ? Number(v) : null))

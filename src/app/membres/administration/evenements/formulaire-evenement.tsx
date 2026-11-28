@@ -4,6 +4,7 @@ import { CLASSE_CHAMP, CLASSE_LIBELLE } from "@/components/admin/ui";
 import { LIBELLES_VISIBILITE, PLAN_NB_ANNEES, libelleAnneePlan } from "@/lib/contenu";
 import { versChampDateHeure } from "@/lib/dates";
 import { creerEvenementAction, modifierEvenementAction } from "./actions";
+import { ChampImage } from "./champ-image";
 import { EditeurInscriptions, type FormuleEditable } from "./editeur-formules";
 
 type EvenementAvecFormules = Evenement & { formules: (FormuleEvenement & { _count?: { lignes: number } })[] };
@@ -90,40 +91,20 @@ export function FormulaireEvenement({ evenement }: { evenement?: EvenementAvecFo
 
       <fieldset className={CLASSE_SECTION}>
       <legend className={CLASSE_TITRE_SECTION}>2. Images</legend>
-      <div>
-        <label htmlFor="image" className={CLASSE_LIBELLE}>
-          Affiche officielle <span className="font-normal text-black/50">(facultatif)</span>
-        </label>
-        <input
-          id="image"
-          name="image"
-          maxLength={500}
-          defaultValue={evenement?.image ?? ""}
-          className={CLASSE_CHAMP}
-          placeholder="/images/evenements/mon-evenement-affiche.jpg"
+      <div className="grid gap-6 lg:grid-cols-2">
+        <ChampImage
+          nom="image"
+          libelle="Affiche officielle"
+          aide="Affichée en haut de la liste des événements (format portrait conseillé)."
+          valeurInitiale={evenement?.image ?? ""}
         />
-        <p className="mt-1 text-xs text-black/50">
-          Affichée en haut de la liste des événements. Chemin d&rsquo;un fichier placé dans <code>public/</code>.
-        </p>
-      </div>
-
-      <div>
-        <label htmlFor="imageCarte" className={CLASSE_LIBELLE}>
-          Photo d&rsquo;ambiance <span className="font-normal text-black/50">(facultatif)</span>
-        </label>
-        <input
-          id="imageCarte"
-          name="imageCarte"
-          maxLength={500}
-          defaultValue={evenement?.imageCarte ?? ""}
-          className={CLASSE_CHAMP}
-          placeholder="/images/evenements/mon-evenement-table.jpg"
+        <ChampImage
+          nom="imageCarte"
+          libelle="Photo d’ambiance"
+          aide="Affichée dans les cartes et sur la page de l’événement. Sans photo, l’affiche est reprise."
+          valeurInitiale={evenement?.imageCarte ?? ""}
         />
-        <p className="mt-1 text-xs text-black/50">
-          Affichée dans les cartes et sur la page de l&rsquo;événement. Laissez vide pour reprendre l&rsquo;affiche.
-        </p>
       </div>
-
       </fieldset>
 
       <fieldset className={CLASSE_SECTION}>
