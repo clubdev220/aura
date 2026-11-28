@@ -28,6 +28,7 @@ export const LIBELLES_ACTION = {
   "evenement.billet.utilise": "Billet d'événement validé",
   "evenement.inscription.ajoutee": "Inscription à un événement ajoutée par l'équipe",
   "evenement.billet.renvoye": "Billet d'événement renvoyé",
+  "evenement.paiement.porte": "Paiement encaissé à l'entrée",
   "export.inscriptions": "Export des inscriptions à un événement",
   "document.televerse": "Document téléversé",
   "document.modifie": "Document modifié",

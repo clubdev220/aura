@@ -17,6 +17,7 @@ export const PERMISSIONS = [
   "actualites.gerer",
   "evenements.gerer",
   "evenements.inscriptions",
+  "evenements.accueil",
   "documents.gerer",
   "conseil.gerer",
   "journal.voir",
@@ -27,8 +28,8 @@ export type Permission = (typeof PERMISSIONS)[number];
 const MATRICE: Record<Role, readonly Permission[]> = {
   ADMIN: PERMISSIONS,
   SECRETARIAT: ["apercu.voir", "membres.voir", "membres.modifier", "adhesions.valider", "export.membres", "documents.gerer"],
-  TRESORIER: ["apercu.voir", "cotisations.gerer", "export.cotisations", "parametres.gerer", "evenements.inscriptions"],
-  COMMUNICATION: ["actualites.gerer", "evenements.gerer", "evenements.inscriptions", "documents.gerer"],
+  TRESORIER: ["apercu.voir", "cotisations.gerer", "export.cotisations", "parametres.gerer", "evenements.inscriptions", "evenements.accueil"],
+  COMMUNICATION: ["actualites.gerer", "evenements.gerer", "evenements.inscriptions", "evenements.accueil", "documents.gerer"],
   MEMBRE: [],
 };
 

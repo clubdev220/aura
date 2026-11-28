@@ -453,15 +453,20 @@ export function notifierEvenementAnnule(titre: string, dateDebut: Date, inscrits
   });
 }
 
-export async function envoyerRappelEvenement(i: Inscrit, e: Pick<Evenement, "titre" | "dateDebut" | "dateFin" | "lieu">) {
+export async function envoyerRappelEvenement(i: Inscrit, e: Pick<Evenement, "titre" | "dateDebut" | "dateFin" | "lieu">, lienBillet?: string) {
   await envoyerCourriel({
     a: i.courriel,
     type: "evenement.rappel",
     sujet: `Rappel : ${e.titre}`,
     ...gabarit({
       titre: "À bientôt !",
-      paragraphes: [`Bonjour ${i.prenom},`, `Petit rappel : vous participez à « ${e.titre} ».`, descriptionEvenement(e)],
-      bouton: { libelle: "Voir les détails", url: urlSite("/membres/evenements") },
+      paragraphes: [
+        `Bonjour ${i.prenom},`,
+        `Petit rappel : vous participez à « ${e.titre} ».`,
+        descriptionEvenement(e),
+        ...(lienBillet ? ["Présentez le code QR de votre billet à l'entrée, imprimé ou sur votre téléphone."] : []),
+      ],
+      bouton: lienBillet ? { libelle: "Ouvrir mon billet", url: lienBillet } : { libelle: "Voir les détails", url: urlSite("/membres/evenements") },
     }),
   });
 }

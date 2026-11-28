@@ -41,7 +41,20 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   allowedDevOrigins: ["192.168.0.73"],
   async headers() {
-    return [{ source: "/(.*)", headers: enTetesSecurite }];
+    return [
+      { source: "/(.*)", headers: enTetesSecurite },
+      // Écran d'accueil des événements : la caméra du téléphone sert à lire les codes QR des billets.
+      // (La dernière règle l'emporte pour un même en-tête.)
+      {
+        source: "/membres/administration/inscriptions/:id/accueil",
+        headers: [
+          {
+            key: "Permissions-Policy",
+            value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
+          },
+        ],
+      },
+    ];
   },
 };
 

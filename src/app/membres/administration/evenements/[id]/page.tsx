@@ -4,6 +4,7 @@ import { FormulaireAction } from "@/components/admin/formulaire-action";
 import { AccesRefuse, LienRetour, MessageFlash } from "@/components/admin/ui";
 import { sessionAvec } from "@/lib/autorisation";
 import { formaterMontant, LIBELLES_MODE_INSCRIPTION } from "@/lib/evenements";
+import { personnesDe } from "@/lib/inscriptions";
 import { prisma } from "@/lib/prisma";
 import { supprimerEvenementAction } from "../actions";
 import { FormulaireEvenement } from "../formulaire-evenement";
@@ -16,15 +17,17 @@ export default async function ModifierEvenementPage({ params, searchParams }: Pa
     where: { id },
     include: {
       formules: { orderBy: { ordre: "asc" }, include: { _count: { select: { lignes: true } } } },
-      _count: { select: { inscriptions: true } },
-      inscriptionsPubliques: { select: { statut: true, montantTotal: true, lignes: { select: { personnes: true } } } },
+      inscriptionsPubliques: {
+        select: { statut: true, montantTotal: true, placesHorsFormule: true, utiliseeLe: true, lignes: { select: { personnes: true } } },
+      },
     },
   });
   if (!evenement) notFound();
 
   const actives = evenement.inscriptionsPubliques.filter((i) => i.statut !== "ANNULEE");
-  const nbInscriptions = actives.length + evenement._count.inscriptions;
-  const personnes = actives.reduce((n, i) => n + i.lignes.reduce((s, l) => s + l.personnes, 0), 0) + evenement._count.inscriptions;
+  const nbInscriptions = actives.length;
+  const personnes = actives.reduce((n, i) => n + personnesDe(i), 0);
+  const presents = actives.filter((i) => i.utiliseeLe).reduce((n, i) => n + personnesDe(i), 0);
   const encaisse = actives.filter((i) => i.statut === "PAYEE").reduce((n, i) => n + Number(i.montantTotal), 0);
   const enAttente = actives.filter((i) => i.statut === "EN_ATTENTE").length;
 
@@ -55,6 +58,7 @@ export default async function ModifierEvenementPage({ params, searchParams }: Pa
         </span>
         <span>Encaissé : {formaterMontant(encaisse)}</span>
         {enAttente > 0 && <span className="font-medium text-[#7a5a00]">{enAttente} paiement(s) en attente</span>}
+        {presents > 0 && <span className="font-medium text-aura-green">{presents} présent(s)</span>}
         <Link href={`/membres/administration/inscriptions/${evenement.id}`} className="font-medium text-aura-navy underline underline-offset-2">
           Gérer les inscriptions
         </Link>

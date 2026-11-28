@@ -49,7 +49,7 @@ export default async function BilletPage({ params }: { params: Promise<{ id: str
   const annule = inscription.statut === "ANNULEE";
   const dejaUtilise = Boolean(inscription.utiliseeLe);
   const qr = paye ? await genererQrDataUrl(urlBillet(e.id, inscription.code)) : null;
-  const session = await sessionAvec("evenements.gerer");
+  const session = await sessionAvec("evenements.accueil");
 
   return (
     <div className="paper-grain bg-[#fbf6ec] px-5 py-12 sm:py-16">
@@ -108,6 +108,7 @@ export default async function BilletPage({ params }: { params: Promise<{ id: str
                         {l.quantite} × {l.formule.libelle} ({l.personnes} pers.)
                       </p>
                     ))}
+                    {inscription.placesHorsFormule > 0 && <p>Participation membre ({inscription.placesHorsFormule} pers.)</p>}
                   </dd>
                 </div>
                 <div>

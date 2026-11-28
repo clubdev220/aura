@@ -8,6 +8,7 @@ import { LIBELLES_STATUT_BILLET } from "@/lib/billets";
 import { formaterDate, formaterDateHeure } from "@/lib/dates";
 import { formaterMontant, formaterPrix, LIBELLES_MODE_INSCRIPTION, LIBELLES_TARIF } from "@/lib/evenements";
 import { aPermission } from "@/lib/permissions";
+import { personnesDe } from "@/lib/inscriptions";
 import { prisma } from "@/lib/prisma";
 import { marquerBilletUtiliseAction } from "../../evenements/actions";
 import { ajouterInscriptionAction, annulerInscriptionAction, marquerInscriptionPayeeAction, renvoyerBilletAction } from "../actions";
@@ -16,7 +17,7 @@ const FILTRES = {
   tous: "Toutes",
   EN_ATTENTE: "En attente de paiement",
   PAYEE: "Payées",
-  entrees: "Entrées validées",
+  entrees: "Présents",
   ANNULEE: "Annulées",
 } as const;
 type Filtre = keyof typeof FILTRES;
@@ -34,6 +35,7 @@ export default async function InscriptionsEvenementPage({
   const session = await sessionAvec("evenements.inscriptions");
   if (!session) return <AccesRefuse />;
   const peutGererEvenement = aPermission(session.user.role, "evenements.gerer");
+  const peutAccueillir = aPermission(session.user.role, "evenements.accueil");
   const { id } = await params;
   const sp = await searchParams;
   const filtre: Filtre = typeof sp.filtre === "string" && sp.filtre in FILTRES ? (sp.filtre as Filtre) : "tous";
@@ -43,24 +45,20 @@ export default async function InscriptionsEvenementPage({
     where: { id },
     include: {
       formules: { orderBy: { ordre: "asc" } },
-      inscriptions: {
-        orderBy: { createdAt: "asc" },
-        include: { membre: { select: { prenom: true, nom: true, telephone: true, user: { select: { email: true } } } } },
-      },
     },
   });
   if (!evenement) notFound();
 
   const toutes = await prisma.inscriptionPubliqueEvenement.findMany({
     where: { evenementId: evenement.id },
-    select: { statut: true, montantTotal: true, utiliseeLe: true, lignes: { select: { personnes: true } } },
+    select: { statut: true, montantTotal: true, utiliseeLe: true, placesHorsFormule: true, lignes: { select: { personnes: true } } },
   });
   const actives = toutes.filter((i) => i.statut !== "ANNULEE");
-  const personnes = actives.reduce((n, i) => n + i.lignes.reduce((s, l) => s + l.personnes, 0), 0) + evenement.inscriptions.length;
+  const personnes = actives.reduce((n, i) => n + personnesDe(i), 0);
   const somme = (statut: StatutInscriptionPublique) =>
     actives.filter((i) => i.statut === statut).reduce((n, i) => n + Number(i.montantTotal), 0);
   const nbEnAttente = actives.filter((i) => i.statut === "EN_ATTENTE").length;
-  const nbEntrees = toutes.filter((i) => i.utiliseeLe).length;
+  const nbEntrees = actives.filter((i) => i.utiliseeLe).reduce((n, i) => n + personnesDe(i), 0);
 
   const where: Prisma.InscriptionPubliqueEvenementWhereInput = { evenementId: evenement.id };
   if (filtre === "entrees") where.utiliseeLe = { not: null };
@@ -76,7 +74,10 @@ export default async function InscriptionsEvenementPage({
   const inscriptions = await prisma.inscriptionPubliqueEvenement.findMany({
     where,
     orderBy: { createdAt: "asc" },
-    include: { lignes: { include: { formule: { select: { libelle: true } } } } },
+    include: {
+      lignes: { include: { formule: { select: { libelle: true } } } },
+      valideePar: { select: { email: true, membre: { select: { prenom: true, nom: true } } } },
+    },
   });
 
   const formulesActives = evenement.formules.filter((f) => f.actif);
@@ -114,6 +115,14 @@ export default async function InscriptionsEvenementPage({
               Modifier l&rsquo;événement
             </Link>
           )}
+          {peutAccueillir && (
+            <Link
+              href={`/membres/administration/inscriptions/${evenement.id}/accueil`}
+              className="rounded-md bg-aura-navy px-3 py-1 font-semibold text-white hover:opacity-90"
+            >
+              Accueil le jour J (scan)
+            </Link>
+          )}
           <a href={`/api/administration/evenements/${evenement.id}/inscriptions`} className="font-medium text-aura-navy underline underline-offset-2">
             Exporter (CSV)
           </a>
@@ -130,7 +139,7 @@ export default async function InscriptionsEvenementPage({
           ["Personnes", `${personnes}${evenement.capacite ? ` / ${evenement.capacite}` : ""}`],
           ["Encaissé", formaterMontant(somme("PAYEE"))],
           ["En attente", `${formaterMontant(somme("EN_ATTENTE"))} (${nbEnAttente})`],
-          ["Entrées validées", String(nbEntrees)],
+          ["Présents", String(nbEntrees)],
         ].map(([libelle, valeur]) => (
           <div key={libelle} className="rounded-lg border border-black/10 p-4">
             <p className="text-xs font-medium uppercase tracking-wide text-black/50">{libelle}</p>
@@ -222,28 +231,6 @@ export default async function InscriptionsEvenementPage({
         </details>
       )}
 
-      {evenement.inscriptions.length > 0 && (
-        <section className="mt-6 rounded-lg border border-black/10 p-5">
-          <h2 className="font-semibold text-aura-navy">Membres inscrits avec « Je participe » ({evenement.inscriptions.length})</h2>
-          <p className="mt-1 text-xs text-black/50">Inscription gratuite, sans billet (événement sans formule au moment de l&rsquo;inscription).</p>
-          <ul className="mt-3 divide-y divide-black/5 text-sm">
-            {evenement.inscriptions.map((i) => (
-              <li key={i.id} className="flex flex-col gap-0.5 py-2 sm:flex-row sm:justify-between">
-                <span className="font-medium text-aura-navy">
-                  {i.membre.prenom} {i.membre.nom}
-                </span>
-                <span className="text-black/60">
-                  <a href={`mailto:${i.membre.user.email}`} className="underline">
-                    {i.membre.user.email}
-                  </a>
-                  {i.membre.telephone ? ` · ${i.membre.telephone}` : ""} · le {formaterDate(i.createdAt)}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
       <section className="mt-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <nav aria-label="Filtrer les inscriptions" className="flex flex-wrap gap-1">
@@ -314,6 +301,7 @@ export default async function InscriptionsEvenementPage({
                         {l.quantite} × {l.formule.libelle} ({l.personnes} pers.) — {formaterPrix(Number(l.prixUnitaire) * l.quantite)}
                       </li>
                     ))}
+                    {i.placesHorsFormule > 0 && <li>Participation membre (« Je participe ») — Gratuit</li>}
                   </ul>
                   {i.message && <p className="mt-1 italic text-black/60">« {i.message} »</p>}
                   {i.statut === "PAYEE" && i.payeeLe && (
@@ -358,11 +346,15 @@ export default async function InscriptionsEvenementPage({
                       </FormulaireAction>
                     )}
 
+                    {i.statut === "PAYEE" && i.utiliseeLe && (
+                      <span className="text-xs font-medium text-aura-green">
+                        Présent(e) : entrée validée le {formaterDateHeure(i.utiliseeLe)}
+                        {i.valideePar ? ` par ${i.valideePar.membre ? `${i.valideePar.membre.prenom} ${i.valideePar.membre.nom}` : i.valideePar.email}` : ""}
+                      </span>
+                    )}
                     {i.statut === "PAYEE" &&
-                      peutGererEvenement &&
-                      (i.utiliseeLe ? (
-                        <span className="text-xs font-medium text-aura-green">Entrée validée le {formaterDateHeure(i.utiliseeLe)}</span>
-                      ) : (
+                      peutAccueillir &&
+                      (i.utiliseeLe ? null : (
                         <FormulaireAction
                           action={marquerBilletUtiliseAction}
                           libelleBouton="Valider l’entrée"

@@ -13,19 +13,19 @@ import { prisma } from "@/lib/prisma";
 /** Nombre maximal d'unités d'une même formule par inscription. */
 export const MAX_PAR_FORMULE = 20;
 
-/**
- * Places occupées : personnes des inscriptions non annulées, plus une place par membre
- * inscrit avec « Je participe » (événements sans formule).
- */
+/** Personnes couvertes par une inscription : formules réservées + participation sans formule. */
+export function personnesDe(i: { lignes: { personnes: number }[]; placesHorsFormule: number }): number {
+  return i.lignes.reduce((n, l) => n + l.personnes, 0) + i.placesHorsFormule;
+}
+
+/** Places occupées : personnes des inscriptions non annulées (formules et participations « Je participe »). */
 export async function placesPrises(evenementId: string, tx: Prisma.TransactionClient = prisma): Promise<number> {
-  const [lignes, participations] = await Promise.all([
-    tx.ligneInscriptionPublique.aggregate({
-      where: { inscription: { evenementId, statut: { not: "ANNULEE" } } },
-      _sum: { personnes: true },
-    }),
-    tx.inscriptionEvenement.count({ where: { evenementId } }),
+  const filtre = { evenementId, statut: { not: "ANNULEE" as const } };
+  const [lignes, horsFormule] = await Promise.all([
+    tx.ligneInscriptionPublique.aggregate({ where: { inscription: filtre }, _sum: { personnes: true } }),
+    tx.inscriptionPubliqueEvenement.aggregate({ where: filtre, _sum: { placesHorsFormule: true } }),
   ]);
-  return (lignes._sum.personnes ?? 0) + participations;
+  return (lignes._sum.personnes ?? 0) + (horsFormule._sum.placesHorsFormule ?? 0);
 }
 
 /** Tarif d'un membre actif : gratuit s'il occupe un poste actif au conseil d'administration. */
@@ -88,6 +88,8 @@ export type DemandeInscription = {
   dejaPaye?: boolean;
   /** Ignorer la capacité (saisie manuelle uniquement, décision de l'équipe). */
   ignorerCapacite?: boolean;
+  /** Participation gratuite d'un membre sans formule (« Je participe ») : une place, billet immédiat. */
+  participationSimple?: boolean;
 };
 
 export type LigneCalculee = { formuleId: string; libelle: string; quantite: number; personnes: number; prixUnitaire: number };
@@ -128,10 +130,11 @@ export function calculerLignes(
  */
 export async function enregistrerInscription(d: DemandeInscription): Promise<ResultatInscription> {
   const { evenement, identite, tarif } = d;
-  const lignes = calculerLignes(evenement.formules, d.quantites, tarif);
+  const lignes = d.participationSimple ? [] : calculerLignes(evenement.formules, d.quantites, tarif);
   if ("erreur" in lignes) return lignes;
 
-  const personnes = lignes.reduce((n, l) => n + l.personnes, 0);
+  const placesHorsFormule = d.participationSimple ? 1 : 0;
+  const personnes = lignes.reduce((n, l) => n + l.personnes, 0) + placesHorsFormule;
   if (evenement.capacite && !d.ignorerCapacite) {
     const restantes = evenement.capacite - (await placesPrises(evenement.id));
     if (personnes > restantes) {
@@ -180,6 +183,7 @@ export async function enregistrerInscription(d: DemandeInscription): Promise<Res
         membreId: d.membreId,
         tarif,
         saisieManuelle: Boolean(d.saisieManuelle),
+        placesHorsFormule,
         lignes: {
           create: lignes.map((l) => ({
             formuleId: l.formuleId,

@@ -6,6 +6,7 @@ import { genererCsv, reponseCsv } from "@/lib/csv";
 import { versChampDate, versChampDateHeure } from "@/lib/dates";
 import { LIBELLES_TARIF } from "@/lib/evenements";
 import { journaliser } from "@/lib/journal";
+import { personnesDe } from "@/lib/inscriptions";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(_request: Request, ctx: RouteContext<"/api/administration/evenements/[id]/inscriptions">) {
@@ -20,11 +21,10 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/administrat
       titre: true,
       inscriptionsPubliques: {
         orderBy: { createdAt: "asc" },
-        include: { lignes: { include: { formule: { select: { libelle: true } } } } },
-      },
-      inscriptions: {
-        orderBy: { createdAt: "asc" },
-        include: { membre: { select: { prenom: true, nom: true, telephone: true, user: { select: { email: true } } } } },
+        include: {
+          lignes: { include: { formule: { select: { libelle: true } } } },
+          valideePar: { select: { email: true, membre: { select: { prenom: true, nom: true } } } },
+        },
       },
     },
   });
@@ -37,38 +37,23 @@ export async function GET(_request: Request, ctx: RouteContext<"/api/administrat
       i.courriel,
       i.telephone,
       LIBELLES_TARIF[i.tarif],
-      i.lignes.map((l) => `${l.quantite} × ${l.formule.libelle}`).join(" ; "),
-      i.lignes.reduce((n, l) => n + l.personnes, 0),
+      [...i.lignes.map((l) => `${l.quantite} × ${l.formule.libelle}`), ...(i.placesHorsFormule > 0 ? ["Participation membre"] : [])].join(" ; "),
+      personnesDe(i),
       Number(i.montantTotal).toFixed(2).replace(".", ","),
       LIBELLES_STATUT_BILLET[i.statut],
       i.payeeLe ? versChampDate(i.payeeLe) : "",
       i.notePaiement,
+      i.statut === "ANNULEE" ? "" : i.utiliseeLe ? "Présent" : "Absent",
       i.utiliseeLe ? versChampDateHeure(i.utiliseeLe).replace("T", " ") : "",
+      i.valideePar ? (i.valideePar.membre ? `${i.valideePar.membre.prenom} ${i.valideePar.membre.nom}` : i.valideePar.email) : "",
       i.code,
       versChampDate(i.createdAt),
       i.message,
     ]),
-    ...evenement.inscriptions.map((i) => [
-      i.membre.nom,
-      i.membre.prenom,
-      i.membre.user.email,
-      i.membre.telephone,
-      "Membre (« Je participe »)",
-      "",
-      1,
-      "0,00",
-      "Inscrit",
-      "",
-      "",
-      "",
-      "",
-      versChampDate(i.createdAt),
-      "",
-    ]),
   ];
 
   const csv = genererCsv(
-    ["Nom", "Prénom", "Courriel", "Téléphone", "Tarif", "Formules", "Personnes", "Montant ($)", "Statut", "Payée le", "Référence du paiement", "Entrée", "Code", "Inscrit le", "Message"],
+    ["Nom", "Prénom", "Courriel", "Téléphone", "Tarif", "Formules", "Personnes", "Montant ($)", "Statut", "Payée le", "Référence du paiement", "Présence", "Arrivée", "Validée par", "Code", "Inscrit le", "Message"],
     lignes,
   );
   await journaliser(session, "export.inscriptions", { type: "evenement", id: evenement.id, libelle: evenement.titre }, { lignes: lignes.length });

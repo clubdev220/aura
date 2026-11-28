@@ -24,11 +24,12 @@ export default async function EvenementsMembresPage() {
       },
       orderBy: { dateDebut: "asc" },
       include: {
-        _count: { select: { inscriptions: true, formules: { where: { actif: true } } } },
-        inscriptions: { where: { membre: { userId: session.user.id } }, select: { id: true } },
+        _count: {
+          select: { formules: { where: { actif: true } }, inscriptionsPubliques: { where: { statut: { not: "ANNULEE" } } } },
+        },
         inscriptionsPubliques: {
           where: { membre: { userId: session.user.id }, statut: { not: "ANNULEE" } },
-          select: { code: true, statut: true },
+          select: { code: true, statut: true, placesHorsFormule: true },
         },
       },
     }),
@@ -64,7 +65,14 @@ export default async function EvenementsMembresPage() {
               <CarteEvenement
                 evenement={e}
                 action={
-                  e.inscriptionsPubliques.length > 0 ? (
+                  e.inscriptionsPubliques[0]?.placesHorsFormule ? (
+                    <BoutonParticipation
+                      evenementId={e.id}
+                      inscrit
+                      participants={e._count.inscriptionsPubliques}
+                      lienBillet={`/evenements/${e.id}/billet/${e.inscriptionsPubliques[0].code}`}
+                    />
+                  ) : e.inscriptionsPubliques.length > 0 ? (
                     <p className="flex flex-wrap items-center gap-2 text-sm text-black/70">
                       <Pastille couleur={e.inscriptionsPubliques[0].statut === "PAYEE" ? "vert" : "or"}>
                         {e.inscriptionsPubliques[0].statut === "PAYEE" ? "Vous êtes inscrit(e)" : "Inscription en attente de paiement"}
@@ -90,7 +98,7 @@ export default async function EvenementsMembresPage() {
                       Réserver ma place
                     </Link>
                   ) : (
-                    <BoutonParticipation evenementId={e.id} inscrit={e.inscriptions.length > 0} participants={e._count.inscriptions} />
+                    <BoutonParticipation evenementId={e.id} inscrit={false} participants={e._count.inscriptionsPubliques} />
                   )
                 }
               />

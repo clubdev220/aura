@@ -3,13 +3,14 @@ import { AccesRefuse, EnTeteAdmin, EtatVide, Pastille } from "@/components/admin
 import { sessionAvec } from "@/lib/autorisation";
 import { formaterDateHeure } from "@/lib/dates";
 import { estTermine, formaterMontant, LIBELLES_MODE_INSCRIPTION } from "@/lib/evenements";
+import { personnesDe } from "@/lib/inscriptions";
 import { prisma } from "@/lib/prisma";
 
 export default async function InscriptionsEvenementsPage() {
   if (!(await sessionAvec("evenements.inscriptions"))) return <AccesRefuse />;
 
   const evenements = await prisma.evenement.findMany({
-    where: { OR: [{ modeInscription: { not: "AUCUNE" } }, { inscriptionsPubliques: { some: {} } }, { inscriptions: { some: {} } }] },
+    where: { OR: [{ modeInscription: { not: "AUCUNE" } }, { inscriptionsPubliques: { some: {} } }] },
     orderBy: { dateDebut: "desc" },
     select: {
       id: true,
@@ -19,9 +20,8 @@ export default async function InscriptionsEvenementsPage() {
       lieu: true,
       capacite: true,
       modeInscription: true,
-      _count: { select: { inscriptions: true } },
       inscriptionsPubliques: {
-        select: { statut: true, montantTotal: true, lignes: { select: { personnes: true } } },
+        select: { statut: true, montantTotal: true, placesHorsFormule: true, utiliseeLe: true, lignes: { select: { personnes: true } } },
       },
     },
   });
@@ -29,13 +29,15 @@ export default async function InscriptionsEvenementsPage() {
 
   const lignes = evenements.map((e) => {
     const actives = e.inscriptionsPubliques.filter((i) => i.statut !== "ANNULEE");
-    const personnes = actives.reduce((n, i) => n + i.lignes.reduce((s, l) => s + l.personnes, 0), 0) + e._count.inscriptions;
+    const personnes = actives.reduce((n, i) => n + personnesDe(i), 0);
+    const presents = actives.filter((i) => i.utiliseeLe).reduce((n, i) => n + personnesDe(i), 0);
     const somme = (statut: "PAYEE" | "EN_ATTENTE") =>
       actives.filter((i) => i.statut === statut).reduce((n, i) => n + Number(i.montantTotal), 0);
     return {
       ...e,
       passe: estTermine(e, maintenant),
-      inscriptions: actives.length + e._count.inscriptions,
+      inscriptions: actives.length,
+      presents,
       personnes,
       enAttente: actives.filter((i) => i.statut === "EN_ATTENTE").length,
       encaisse: somme("PAYEE"),
@@ -74,14 +76,25 @@ export default async function InscriptionsEvenementsPage() {
                   {e.lieu ? ` · ${e.lieu}` : ""} · {e.inscriptions} inscription(s) · {e.personnes}
                   {e.capacite ? ` / ${e.capacite}` : ""} personne(s) · encaissé {formaterMontant(e.encaisse)}
                   {e.attendu > 0 ? ` · en attente ${formaterMontant(e.attendu)}` : ""}
+                  {e.presents > 0 ? ` · ${e.presents} présent(s)` : ""}
                 </p>
               </div>
-              <Link
-                href={`/membres/administration/inscriptions/${e.id}`}
-                className="shrink-0 text-sm font-medium text-aura-navy underline underline-offset-2 hover:text-aura-red"
-              >
-                Voir les inscriptions
-              </Link>
+              <div className="flex shrink-0 gap-4">
+                {!e.passe && (
+                  <Link
+                    href={`/membres/administration/inscriptions/${e.id}/accueil`}
+                    className="text-sm font-semibold text-aura-navy underline underline-offset-2 hover:text-aura-red"
+                  >
+                    Accueil (scan)
+                  </Link>
+                )}
+                <Link
+                  href={`/membres/administration/inscriptions/${e.id}`}
+                  className="text-sm font-medium text-aura-navy underline underline-offset-2 hover:text-aura-red"
+                >
+                  Voir les inscriptions
+                </Link>
+              </div>
             </li>
           ))}
         </ul>

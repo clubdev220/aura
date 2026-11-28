@@ -1,10 +1,21 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState } from "react";
 import { Check } from "lucide-react";
 import { basculerParticipationAction } from "./actions";
 
-export function BoutonParticipation({ evenementId, inscrit, participants }: { evenementId: string; inscrit: boolean; participants: number }) {
+export function BoutonParticipation({
+  evenementId,
+  inscrit,
+  participants,
+  lienBillet,
+}: {
+  evenementId: string;
+  inscrit: boolean;
+  participants: number;
+  lienBillet?: string;
+}) {
   const [etat, action, enCours] = useActionState(basculerParticipationAction, undefined);
   // Après l'action, la page est rafraîchie : `inscrit` et `participants` viennent du serveur.
   return (
@@ -15,6 +26,11 @@ export function BoutonParticipation({ evenementId, inscrit, participants }: { ev
           <span className="inline-flex items-center gap-1 rounded-md bg-aura-green/10 px-3 py-1.5 text-sm font-semibold text-aura-green">
             <Check size={16} aria-hidden /> Vous participez
           </span>
+          {lienBillet && (
+            <Link href={lienBillet} className="text-sm font-semibold text-aura-navy underline underline-offset-2">
+              Voir mon billet
+            </Link>
+          )}
           <button type="submit" disabled={enCours} className="text-sm text-black/60 underline hover:text-aura-red disabled:opacity-50">
             {enCours ? "…" : "Annuler ma participation"}
           </button>
