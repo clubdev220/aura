@@ -45,6 +45,7 @@ async function main() {
     imageCarte: "/images/evenements/reveillon-2026-table.jpg",
     anneePlan: null,
     visibilite: "PUBLIC" as const,
+    modeInscription: "MEMBRES_ET_PUBLIC" as const,
     inscriptionPublique: true,
     capacite: null,
     dateLimiteInscription,

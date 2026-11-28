@@ -7,16 +7,12 @@ import { exigerPermission } from "@/lib/autorisation";
 import { journaliser } from "@/lib/journal";
 import { PLAN_NB_ANNEES, type EtatFormulaire } from "@/lib/contenu";
 import { analyserDateHeure } from "@/lib/dates";
-import { analyserFormules } from "@/lib/evenements";
-import { urlBillet } from "@/lib/billets";
+import { analyserFormules, ouvertAuPublic, type FormuleSaisie } from "@/lib/evenements";
+import type { ModeInscription, Prisma } from "@/generated/prisma/client";
+import { Prisma as PrismaErreurs } from "@/generated/prisma/client";
+import { estCheminImageValide } from "@/lib/images-evenements";
 import { prisma } from "@/lib/prisma";
-import {
-  notifierAnnonce,
-  notifierBilletPret,
-  notifierEvenementAnnule,
-  notifierEvenementModifie,
-  notifierInscriptionAnnulee,
-} from "@/lib/notifications";
+import { notifierAnnonce, notifierEvenementAnnule, notifierEvenementModifie } from "@/lib/notifications";
 
 const schemaEvenement = z
   .object({
@@ -36,18 +32,12 @@ const schemaEvenement = z
       .string()
       .trim()
       .max(500, "Le chemin de l'image est trop long.")
-      .refine(
-        (v) => v === "" || (v.startsWith("/") && !v.startsWith("//")),
-        "Indiquez un chemin commençant par / (ex. /images/evenements/mon-image.jpg).",
-      ),
+      .refine((v) => v === "" || estCheminImageValide(v), "Image invalide : téléversez-la de nouveau."),
     imageCarte: z
       .string()
       .trim()
       .max(500, "Le chemin de l'image est trop long.")
-      .refine(
-        (v) => v === "" || (v.startsWith("/") && !v.startsWith("//")),
-        "Indiquez un chemin commençant par / (ex. /images/evenements/mon-image.jpg).",
-      ),
+      .refine((v) => v === "" || estCheminImageValide(v), "Image invalide : téléversez-la de nouveau."),
     anneePlan: z
       .string()
       .transform((v) => (v ? Number(v) : null))
@@ -56,7 +46,7 @@ const schemaEvenement = z
         `L'année du plan doit être comprise entre 1 et ${PLAN_NB_ANNEES}.`,
       ),
     visibilite: z.enum(["PUBLIC", "MEMBRES", "ADMIN"], { error: "Visibilité invalide." }),
-    inscriptionPublique: z.boolean(),
+    modeInscription: z.enum(["AUCUNE", "MEMBRES", "MEMBRES_ET_PUBLIC", "PUBLIC"], { error: "Mode d'inscription invalide." }),
     capacite: z
       .string()
       .transform((v) => (v.trim() === "" ? null : Number(v)))
@@ -68,7 +58,7 @@ const schemaEvenement = z
       .string()
       .transform((v) => (v ? analyserDateHeure(v) : null))
       .refine((d) => d === null || !Number.isNaN(d.getTime()), "Date limite d'inscription invalide."),
-    formules: z.string().max(5000, "La liste des formules est trop longue."),
+    formules: z.string().max(20000, "La liste des formules est trop longue."),
   })
   .refine((d) => !d.dateFinSaisie || d.dateFin !== null, { message: "Date de fin invalide.", path: ["dateFin"] })
   .refine((d) => !d.dateFin || d.dateFin >= d.dateDebut, {
@@ -78,6 +68,10 @@ const schemaEvenement = z
   .refine((d) => !d.dateLimiteInscription || d.dateLimiteInscription <= d.dateDebut, {
     message: "La date limite d'inscription doit être antérieure au début de l'événement.",
     path: ["dateLimiteInscription"],
+  })
+  .refine((d) => !ouvertAuPublic(d.modeInscription) || d.visibilite === "PUBLIC", {
+    message: "Pour ouvrir les inscriptions au grand public, la visibilité de l'événement doit être « Public ».",
+    path: ["modeInscription"],
   });
 
 const schemaId = z.string().trim().min(1).max(50);
@@ -95,7 +89,7 @@ function lireFormulaire(formData: FormData) {
     imageCarte: formData.get("imageCarte") ?? "",
     anneePlan: String(formData.get("anneePlan") ?? ""),
     visibilite: formData.get("visibilite"),
-    inscriptionPublique: formData.get("inscriptionPublique") === "oui",
+    modeInscription: formData.get("modeInscription") ?? "MEMBRES",
     capacite: String(formData.get("capacite") ?? ""),
     dateLimiteInscription: String(formData.get("dateLimiteInscription") ?? ""),
     formules: String(formData.get("formules") ?? ""),
@@ -105,12 +99,56 @@ function lireFormulaire(formData: FormData) {
   const d = resultat.data;
   const formules = analyserFormules(d.formules);
   if (formules.erreur) return { erreur: formules.erreur } as const;
-  if (d.inscriptionPublique && formules.formules.length === 0) {
-    return { erreur: "Ajoutez au moins une formule pour ouvrir les inscriptions publiques." } as const;
+  if (ouvertAuPublic(d.modeInscription) && !formules.formules.some((f) => f.actif)) {
+    return { erreur: "Ajoutez au moins une formule active pour ouvrir les inscriptions au grand public." } as const;
   }
 
   return { data: { ...d, formules: formules.formules } } as const;
 }
+
+/** Champs d'inscription communs à la création et à la modification. */
+function champsInscription(mode: ModeInscription) {
+  // inscriptionPublique est conservé pour compatibilité (cartes et anciens écrans).
+  return { modeInscription: mode, inscriptionPublique: ouvertAuPublic(mode) };
+}
+
+const donneesFormule = (f: FormuleSaisie, ordre: number) => ({
+  libelle: f.libelle,
+  prix: f.prix,
+  prixMembre: f.prixMembre,
+  placesParFormule: f.placesParFormule,
+  ordre,
+  actif: f.actif,
+});
+
+/**
+ * Enregistre les formules de l'éditeur : mise à jour des existantes, création des nouvelles.
+ * Une formule retirée est supprimée, sauf si elle a déjà été réservée : elle est alors désactivée.
+ */
+async function enregistrerFormules(tx: Prisma.TransactionClient, evenementId: string, formules: FormuleSaisie[]) {
+  const existantes = await tx.formuleEvenement.findMany({
+    where: { evenementId },
+    select: { id: true, _count: { select: { lignes: true } } },
+  });
+  const idsConserves = new Set(formules.map((f) => f.id).filter(Boolean));
+  for (const e of existantes) {
+    if (idsConserves.has(e.id)) continue;
+    if (e._count.lignes > 0) await tx.formuleEvenement.update({ where: { id: e.id }, data: { actif: false } });
+    else await tx.formuleEvenement.delete({ where: { id: e.id } });
+  }
+  // Libellés provisoires : évite un conflit d'unicité quand deux formules échangent leur nom.
+  for (const e of existantes.filter((e) => idsConserves.has(e.id))) {
+    await tx.formuleEvenement.update({ where: { id: e.id }, data: { libelle: `__${e.id}` } });
+  }
+  const ids = new Set(existantes.map((e) => e.id));
+  for (const [i, f] of formules.entries()) {
+    if (f.id && ids.has(f.id)) await tx.formuleEvenement.update({ where: { id: f.id }, data: donneesFormule(f, i) });
+    else await tx.formuleEvenement.create({ data: { evenementId, ...donneesFormule(f, i) } });
+  }
+}
+
+const MESSAGE_LIBELLE_PRIS =
+  "Une formule désactivée porte déjà ce libellé : réactivez-la plutôt que d'en créer une nouvelle, ou choisissez un autre libellé.";
 
 function revaliderEvenements() {
   revalidatePath("/evenements");
@@ -138,19 +176,10 @@ export async function creerEvenementAction(_etat: EtatFormulaire, formData: Form
       imageCarte: d.imageCarte || null,
       anneePlan: d.anneePlan,
       visibilite: d.visibilite,
-      inscriptionPublique: d.inscriptionPublique,
+      ...champsInscription(d.modeInscription),
       capacite: d.capacite,
       dateLimiteInscription: d.dateLimiteInscription,
-      formules: d.inscriptionPublique
-        ? {
-            create: d.formules.map((f, i) => ({
-              libelle: f.libelle,
-              prix: f.prix,
-              placesParFormule: f.placesParFormule,
-              ordre: i,
-            })),
-          }
-        : undefined,
+      formules: { create: d.formules.map((f, i) => donneesFormule(f, i)) },
     },
   });
 
@@ -187,6 +216,7 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
   });
   if (!existant) return { erreur: "Événement introuvable." };
 
+  try {
   await prisma.$transaction(async (tx) => {
     await tx.evenement.update({
       where: { id: existant.id },
@@ -200,39 +230,17 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
         imageCarte: d.imageCarte || null,
         anneePlan: d.anneePlan,
         visibilite: d.visibilite,
-        inscriptionPublique: d.inscriptionPublique,
+        ...champsInscription(d.modeInscription),
         capacite: d.capacite,
         dateLimiteInscription: d.dateLimiteInscription,
       },
     });
-
-    // Les formules retirées sont désactivées : leurs inscriptions passées restent lisibles.
-    await tx.formuleEvenement.updateMany({
-      where: { evenementId: existant.id },
-      data: { actif: false },
-    });
-    if (d.inscriptionPublique) {
-      for (const [i, f] of d.formules.entries()) {
-        await tx.formuleEvenement.upsert({
-          where: { evenementId_libelle: { evenementId: existant.id, libelle: f.libelle } },
-          create: {
-            evenementId: existant.id,
-            libelle: f.libelle,
-            prix: f.prix,
-            placesParFormule: f.placesParFormule,
-            ordre: i,
-            actif: true,
-          },
-          update: {
-            prix: f.prix,
-            placesParFormule: f.placesParFormule,
-            ordre: i,
-            actif: true,
-          },
-        });
-      }
-    }
+    await enregistrerFormules(tx, existant.id, d.formules);
   });
+  } catch (e) {
+    if (e instanceof PrismaErreurs.PrismaClientKnownRequestError && e.code === "P2002") return { erreur: MESSAGE_LIBELLE_PRIS };
+    throw e;
+  }
 
   await journaliser(session, "evenement.modifie", { type: "evenement", id: existant.id, libelle: d.titre });
   // Les inscrits sont prévenus si la date, l'heure, le lieu ou le titre change.
@@ -248,7 +256,8 @@ export async function modifierEvenementAction(_etat: EtatFormulaire, formData: F
     );
   }
   revaliderEvenements();
-  redirect("/membres/administration/evenements?message=evenement-modifie");
+  revalidatePath("/membres/administration/inscriptions");
+  redirect(`/membres/administration/evenements/${existant.id}?message=evenement-modifie`);
 }
 
 export async function supprimerEvenementAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
@@ -286,102 +295,10 @@ export async function supprimerEvenementAction(_etat: EtatFormulaire, formData: 
 const schemaInscriptionId = z.string().trim().min(1).max(50);
 
 function revaliderInscription(evenementId: string, code?: string) {
-  revalidatePath("/membres/administration/evenements");
-  revalidatePath(`/membres/administration/evenements/${evenementId}`);
+  revalidatePath("/membres/administration/inscriptions");
+  revalidatePath(`/membres/administration/inscriptions/${evenementId}`);
   revalidatePath(`/evenements/${evenementId}`);
   if (code) revalidatePath(`/evenements/${evenementId}/billet/${code}`);
-}
-
-export async function marquerInscriptionPayeeAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  const session = await exigerPermission("evenements.gerer");
-  const id = schemaInscriptionId.safeParse(formData.get("inscriptionId"));
-  if (!id.success) return { erreur: "Inscription introuvable." };
-
-  const inscription = await prisma.inscriptionPubliqueEvenement.findUnique({
-    where: { id: id.data },
-    select: {
-      id: true,
-      prenom: true,
-      nom: true,
-      courriel: true,
-      code: true,
-      statut: true,
-      evenementId: true,
-      evenement: { select: { id: true, titre: true, dateDebut: true, dateFin: true, lieu: true } },
-    },
-  });
-  if (!inscription) return { erreur: "Inscription introuvable." };
-  if (inscription.statut === "ANNULEE") {
-    return { erreur: "Cette inscription est annulée : impossible de confirmer le paiement." };
-  }
-  if (inscription.statut === "PAYEE") return { succes: "Le paiement de cette inscription est déjà confirmé." };
-
-  const maintenant = new Date();
-  await prisma.inscriptionPubliqueEvenement.update({
-    where: { id: inscription.id },
-    data: { statut: "PAYEE", payeeLe: maintenant, annuleeLe: null, billetEnvoyeLe: maintenant },
-  });
-
-  await journaliser(session, "evenement.inscription.payee", {
-    type: "inscription-publique",
-    id: inscription.id,
-    libelle: `${inscription.prenom} ${inscription.nom} — ${inscription.evenement.titre}`,
-  }, { code: inscription.code });
-
-  notifierBilletPret({
-    prenom: inscription.prenom,
-    courriel: inscription.courriel,
-    evenement: inscription.evenement,
-    code: inscription.code,
-    urlBillet: urlBillet(inscription.evenementId, inscription.code),
-  });
-
-  revaliderInscription(inscription.evenementId, inscription.code);
-  return { succes: `Paiement confirmé. Le billet QR a été envoyé à ${inscription.courriel}.` };
-}
-
-export async function annulerInscriptionPubliqueAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {
-  const session = await exigerPermission("evenements.gerer");
-  const id = schemaInscriptionId.safeParse(formData.get("inscriptionId"));
-  if (!id.success) return { erreur: "Inscription introuvable." };
-  const motif = String(formData.get("motif") ?? "").trim().slice(0, 500) || null;
-
-  const inscription = await prisma.inscriptionPubliqueEvenement.findUnique({
-    where: { id: id.data },
-    select: {
-      id: true,
-      prenom: true,
-      nom: true,
-      courriel: true,
-      code: true,
-      statut: true,
-      evenementId: true,
-      evenement: { select: { titre: true } },
-    },
-  });
-  if (!inscription) return { erreur: "Inscription introuvable." };
-  if (inscription.statut === "ANNULEE") return { succes: "Cette inscription est déjà annulée." };
-
-  await prisma.inscriptionPubliqueEvenement.update({
-    where: { id: inscription.id },
-    data: { statut: "ANNULEE", annuleeLe: new Date() },
-  });
-
-  await journaliser(session, "evenement.inscription.annulee", {
-    type: "inscription-publique",
-    id: inscription.id,
-    libelle: `${inscription.prenom} ${inscription.nom} — ${inscription.evenement.titre}`,
-  }, { code: inscription.code, motif });
-
-  notifierInscriptionAnnulee({
-    prenom: inscription.prenom,
-    courriel: inscription.courriel,
-    evenement: inscription.evenement,
-    motif,
-  });
-
-  revaliderInscription(inscription.evenementId, inscription.code);
-  return { succes: "L'inscription est annulée. Le participant a été prévenu par courriel." };
 }
 
 export async function marquerBilletUtiliseAction(_etat: EtatFormulaire, formData: FormData): Promise<EtatFormulaire> {

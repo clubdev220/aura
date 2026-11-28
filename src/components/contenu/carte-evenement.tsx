@@ -1,8 +1,8 @@
+import type { ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import type { Evenement } from "@/generated/prisma/client";
-import { CorpsTexte } from "@/components/contenu/corps-texte";
 import { libelleAnneePlan } from "@/lib/contenu";
 import { FUSEAU, formaterDate, formaterDateHeure, formaterHeure, versChampDate } from "@/lib/dates";
 
@@ -43,13 +43,18 @@ export function CarteEvenement({
   enCours = false,
   compacte = false,
   variante = "liste",
+  action,
 }: {
   evenement: Evenement;
   passe?: boolean;
   enCours?: boolean;
   compacte?: boolean;
   variante?: "liste" | "affiche";
+  /** Zone d'action propre à la page (ex. « Je participe » dans l'espace membres), affichée dans la carte. */
+  action?: ReactNode;
 }) {
+  const lien = `/evenements/${e.id}`;
+  const libelleLien = passe ? "Voir l’événement" : e.inscriptionPublique ? "S’inscrire" : "En savoir plus";
   const jour = e.dateDebut.toLocaleDateString("fr-CA", { timeZone: FUSEAU, day: "numeric" });
   const mois = e.dateDebut.toLocaleDateString("fr-CA", { timeZone: FUSEAU, month: "short" }).replace(".", "");
   const annee = e.dateDebut.toLocaleDateString("fr-CA", { timeZone: FUSEAU, year: "numeric" });
@@ -62,7 +67,11 @@ export function CarteEvenement({
         id={`evenement-${e.id}`}
         className={`group flex h-full flex-col ${passe ? "opacity-80" : ""}`}
       >
-        <div className={`relative aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-100 ${passe ? "grayscale" : ""}`}>
+        <Link
+          href={lien}
+          aria-label={`${e.titre} : voir l’événement`}
+          className={`relative block aspect-[4/5] overflow-hidden rounded-2xl bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-aura-maple focus-visible:ring-offset-2 ${passe ? "grayscale" : ""}`}
+        >
           {visuel ? (
             <Image
               src={visuel}
@@ -82,14 +91,18 @@ export function CarteEvenement({
             {!passe && !enCours && e.inscriptionPublique && <Etiquette ton="miel">Inscriptions ouvertes</Etiquette>}
             {passe && <Etiquette>Terminé</Etiquette>}
           </div>
-        </div>
+        </Link>
 
         <div className="flex flex-1 flex-col pt-4">
           <p className="inline-flex items-center gap-1.5 text-sm text-aura-ink/60">
             <CalendarDays size={15} aria-hidden />
             {plageHoraire(e)}
           </p>
-          <h3 className="font-display mt-2 text-lg font-bold leading-snug text-aura-ink">{e.titre}</h3>
+          <h3 className="font-display mt-2 text-lg font-bold leading-snug text-aura-ink">
+            <Link href={lien} className="underline-offset-4 transition hover:text-aura-maple hover:underline focus:outline-none focus-visible:underline">
+              {e.titre}
+            </Link>
+          </h3>
           {e.lieu && (
             <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-aura-ink/55">
               <MapPin size={14} aria-hidden />
@@ -102,10 +115,12 @@ export function CarteEvenement({
 
           <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-4">
             <Link
-              href={`/evenements/${e.id}`}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-aura-maple underline-offset-4 hover:underline focus:outline-none focus-visible:underline"
+              href={lien}
+              className={`inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition focus:outline-none focus-visible:ring-2 focus-visible:ring-aura-maple focus-visible:ring-offset-2 ${
+                passe ? "border border-aura-ink/20 text-aura-ink hover:border-aura-maple hover:text-aura-maple" : "bg-aura-maple text-white hover:bg-aura-maple-dark"
+              }`}
             >
-              {passe ? "Voir l’événement" : e.inscriptionPublique ? "S’inscrire" : "En savoir plus"}
+              {libelleLien}
               <ArrowRight size={15} aria-hidden />
             </Link>
             {e.anneePlan && (
@@ -148,7 +163,11 @@ export function CarteEvenement({
             )}
           </div>
 
-          <h3 className="font-display mt-2 text-xl font-bold text-aura-ink">{e.titre}</h3>
+          <h3 className="font-display mt-2 text-xl font-bold text-aura-ink">
+            <Link href={lien} className="underline-offset-4 transition hover:text-aura-maple hover:underline focus:outline-none focus-visible:underline">
+              {e.titre}
+            </Link>
+          </h3>
           <p className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-aura-ink/60">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays size={15} aria-hidden />
@@ -162,22 +181,28 @@ export function CarteEvenement({
             )}
           </p>
 
-          {!compacte && <CorpsTexte texte={e.description} className="mt-3 text-sm text-aura-ink/70" />}
+          {!compacte && <p className="mt-3 line-clamp-3 text-sm leading-relaxed text-aura-ink/70">{resume(e.description, 260)}</p>}
 
-          <Link
-            href={`/evenements/${e.id}`}
-            className="mt-4 inline-flex items-center gap-2 rounded-full bg-aura-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-aura-maple focus:outline-none focus:ring-2 focus:ring-aura-gold focus:ring-offset-2"
-          >
-            {passe ? "Voir l’événement" : e.inscriptionPublique ? "S’inscrire" : "En savoir plus"}
-            <ArrowRight size={15} aria-hidden />
-          </Link>
+          <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
+            {action}
+            <Link
+              href={lien}
+              className={
+                action
+                  ? "inline-flex items-center gap-1.5 text-sm font-semibold text-aura-ink/70 underline-offset-4 hover:text-aura-maple hover:underline"
+                  : "inline-flex items-center gap-2 rounded-full bg-aura-ink px-4 py-2 text-sm font-semibold text-white transition hover:bg-aura-maple focus:outline-none focus:ring-2 focus:ring-aura-gold focus:ring-offset-2"
+              }
+            >
+              {action ? "Voir le détail" : libelleLien}
+              <ArrowRight size={15} aria-hidden />
+            </Link>
+          </div>
         </div>
 
         {visuel && !compacte && (
-          <div className="relative hidden w-44 shrink-0 md:block">
-            <Image src={visuel} alt="" fill sizes="176px" className="object-cover" />
-            <div aria-hidden className="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent" />
-          </div>
+          <Link href={lien} tabIndex={-1} aria-hidden className="relative hidden w-48 shrink-0 self-stretch md:block">
+            <Image src={visuel} alt="" fill sizes="192px" className="object-cover" />
+          </Link>
         )}
       </div>
     </article>

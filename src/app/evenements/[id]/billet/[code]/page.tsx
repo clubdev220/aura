@@ -158,6 +158,14 @@ export default async function BilletPage({ params }: { params: Promise<{ id: str
                   <p className="mt-3 max-w-[220px] text-center text-xs leading-relaxed text-aura-ink/55">
                     {dejaUtilise ? "Ce billet a déjà été utilisé." : "À présenter à l’entrée. Un seul scan par billet."}
                   </p>
+                  {!dejaUtilise && (
+                    <a
+                      href={`/evenements/${e.id}/billet/${encodeURIComponent(inscription.code)}/pdf`}
+                      className="mt-3 inline-flex items-center gap-2 rounded-full bg-aura-ink px-4 py-2 text-xs font-semibold text-white hover:opacity-90 print:hidden"
+                    >
+                      Télécharger le billet (PDF)
+                    </a>
+                  )}
                 </>
               ) : (
                 <div className="flex h-[220px] w-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-aura-ink/20 bg-aura-paper/40 px-5 text-center">

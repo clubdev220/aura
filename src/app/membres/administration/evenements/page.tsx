@@ -3,6 +3,7 @@ import { AccesRefuse, EnTeteAdmin, EtatVide, MessageFlash, Pastille } from "@/co
 import { sessionAvec } from "@/lib/autorisation";
 import { LIBELLES_VISIBILITE } from "@/lib/contenu";
 import { formaterDateHeure } from "@/lib/dates";
+import { LIBELLES_MODE_INSCRIPTION } from "@/lib/evenements";
 import { prisma } from "@/lib/prisma";
 
 export default async function AdminEvenementsPage({ searchParams }: PageProps<"/membres/administration/evenements">) {
@@ -11,7 +12,11 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
 
   const evenements = await prisma.evenement.findMany({
     orderBy: { dateDebut: "desc" },
-    include: { _count: { select: { inscriptions: true, inscriptionsPubliques: true } } },
+    include: {
+      _count: {
+        select: { inscriptions: true, inscriptionsPubliques: { where: { statut: { not: "ANNULEE" } } } },
+      },
+    },
   });
   const maintenant = new Date();
 
@@ -41,21 +46,31 @@ export default async function AdminEvenementsPage({ searchParams }: PageProps<"/
                     {passe ? <Pastille couleur="gris">Passé</Pastille> : <Pastille couleur="vert">À venir</Pastille>}
                     <Pastille couleur={e.visibilite === "PUBLIC" ? "navy" : "gris"}>{LIBELLES_VISIBILITE[e.visibilite]}</Pastille>
                     {e.anneePlan && <Pastille couleur="or">Plan · année {e.anneePlan}</Pastille>}
-                    {e.inscriptionPublique && <Pastille couleur="vert">Inscriptions publiques</Pastille>}
+                    {e.modeInscription !== "AUCUNE" && (
+                      <Pastille couleur="navy">{LIBELLES_MODE_INSCRIPTION[e.modeInscription]}</Pastille>
+                    )}
                   </div>
                   <p className="mt-1 truncate font-semibold text-aura-navy">{e.titre}</p>
                   <p className="text-xs text-black/50">
                     {formaterDateHeure(e.dateDebut)}
                     {e.lieu ? ` · ${e.lieu}` : ""}
-                    {` · ${e._count.inscriptions} membre(s) · ${e._count.inscriptionsPubliques} inscription(s) publique(s)`}
+                    {` · ${e._count.inscriptions + e._count.inscriptionsPubliques} inscription(s)`}
                   </p>
                 </div>
-                <Link
-                  href={`/membres/administration/evenements/${e.id}`}
-                  className="shrink-0 text-sm font-medium text-aura-navy underline underline-offset-2 hover:text-aura-red"
-                >
-                  Modifier
-                </Link>
+                <div className="flex shrink-0 gap-4">
+                  <Link
+                    href={`/membres/administration/inscriptions/${e.id}`}
+                    className="text-sm font-medium text-aura-navy underline underline-offset-2 hover:text-aura-red"
+                  >
+                    Inscriptions
+                  </Link>
+                  <Link
+                    href={`/membres/administration/evenements/${e.id}`}
+                    className="text-sm font-medium text-aura-navy underline underline-offset-2 hover:text-aura-red"
+                  >
+                    Modifier
+                  </Link>
+                </div>
               </li>
             );
           })}

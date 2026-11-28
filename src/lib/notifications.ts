@@ -8,6 +8,7 @@ import { CATEGORIES_COTISATION, LIBELLES_STATUT_MEMBRE } from "@/lib/adhesion";
 import { LIBELLES_POSTE } from "@/lib/contenu";
 import { formaterMontant, LIBELLES_MODE_PAIEMENT } from "@/lib/cotisations";
 import { formaterDate, formaterDateHeure } from "@/lib/dates";
+import { chargerInscriptionPourBillet, genererBilletPdf } from "@/lib/billet-pdf";
 import { formaterPrix } from "@/lib/evenements";
 import { courrielInterne, envoyerCourriel, gabarit } from "@/lib/email";
 import { lireParametre } from "@/lib/parametres";
@@ -274,7 +275,10 @@ type Inscrit = { prenom: string; courriel: string };
 
 type LignePublique = { libelle: string; quantite: number; personnes: number; prixUnitaire: number };
 
-/** Confirmation au participant et avis interne pour une inscription publique (sans compte membre). */
+/**
+ * Inscription à un événement en attente de paiement : confirmation à la personne inscrite
+ * (un membre de l'équipe la contactera pour la suite) et avis interne à la trésorerie.
+ */
 export function notifierInscriptionPubliqueEvenement(d: {
   prenom: string;
   nom: string;
@@ -287,51 +291,57 @@ export function notifierInscriptionPubliqueEvenement(d: {
   code: string;
   instructions: string;
   urlBillet: string;
+  /** Libellé du tarif appliqué (ex. « Membre »). */
+  tarif: string;
+  /** Inscription saisie par l'équipe : pas d'avis interne. */
+  saisieManuelle?: boolean;
 }) {
   const recapitulatif = d.lignes
     .map((l) => `${l.quantite} × ${l.libelle} (${l.personnes} pers.) — ${formaterPrix(l.prixUnitaire * l.quantite)}`)
     .join("\n");
 
-  planifier("inscription publique à un événement", async () => {
+  planifier("inscription à un événement", async () => {
     await envoyerCourriel({
       a: d.courriel,
       type: "evenement.inscription.publique",
-      sujet: `Inscription reçue — paiement à effectuer : ${d.evenement.titre}`,
+      sujet: `Inscription reçue : ${d.evenement.titre}`,
       ...gabarit({
-        titre: "Votre place est réservée, en attente de paiement",
+        titre: "Votre inscription est bien enregistrée",
         paragraphes: [
           `Bonjour ${d.prenom},`,
-          `Nous avons bien reçu votre inscription à « ${d.evenement.titre} ».`,
+          `Nous avons bien reçu votre inscription à « ${d.evenement.titre} ». Merci !`,
           descriptionEvenement(d.evenement),
-          `Votre réservation :\n${recapitulatif}`,
-          `Total à payer : ${formaterPrix(d.total)}`,
-          `Code de votre billet : ${d.code}\nConservez-le : il vous sera demandé pour le paiement et à l'entrée.`,
-          d.instructions,
+          `Votre réservation (tarif ${d.tarif.toLowerCase()}) :\n${recapitulatif}`,
+          `Total : ${formaterPrix(d.total)}`,
+          "Un membre de l'équipe de L'AURA vous contactera prochainement pour la suite de votre inscription : confirmation du paiement et envoi de votre billet.",
+          ...(d.instructions ? [`Si vous souhaitez régler dès maintenant : ${d.instructions}`] : []),
+          `Code de votre réservation : ${d.code}\nConservez-le : il vous sera demandé pour le paiement et à l'entrée.`,
         ],
-        bouton: { libelle: "Voir mon billet", url: d.urlBillet },
+        bouton: { libelle: "Voir ma réservation", url: d.urlBillet },
         note: "Votre billet avec code QR devient valable dès que votre paiement est confirmé par L'AURA.",
       }),
     });
 
     const interne = courrielInterne();
-    if (interne) {
+    if (interne && !d.saisieManuelle) {
       await envoyerCourriel({
         a: interne,
         type: "interne.evenement.inscription.publique",
         repondreA: d.courriel,
-        sujet: `[Événement] Nouvelle inscription à valider : ${d.prenom} ${d.nom}`,
+        sujet: `[Événement] Nouvelle inscription à suivre : ${d.prenom} ${d.nom}`,
         ...gabarit({
-          titre: "Nouvelle inscription du public — paiement en attente",
+          titre: "Nouvelle inscription — paiement à suivre",
           paragraphes: [
             `${d.prenom} ${d.nom} <${d.courriel}>${d.telephone ? ` · ${d.telephone}` : ""}`,
             `Événement : ${d.evenement.titre}`,
-            `Code du billet : ${d.code}`,
+            `Tarif : ${d.tarif}`,
+            `Code : ${d.code}`,
             `Réservation :\n${recapitulatif}`,
             `Total : ${formaterMontant(d.total)}`,
             ...(d.message ? [`Message : ${d.message}`] : []),
-            "À faire : vérifier la réception du virement Interac, puis marquer l'inscription comme payée dans l'administration. Le billet QR sera envoyé automatiquement.",
+            "À faire : contacter la personne pour le paiement, vérifier la réception du virement Interac, puis marquer l'inscription comme payée. Le billet QR est alors envoyé automatiquement.",
           ],
-          bouton: { libelle: "Valider le paiement", url: urlSite(`/membres/administration/evenements/${d.evenement.id}`) },
+          bouton: { libelle: "Suivre les inscriptions", url: urlSite(`/membres/administration/inscriptions/${d.evenement.id}`) },
         }),
       });
     }
@@ -345,26 +355,39 @@ export function notifierBilletPret(d: {
   evenement: Pick<Evenement, "id" | "titre" | "dateDebut" | "dateFin" | "lieu">;
   code: string;
   urlBillet: string;
+  /** Inscription gratuite (aucun paiement à confirmer). */
+  gratuit?: boolean;
 }) {
-  planifier("billet prêt", () =>
-    envoyerCourriel({
+  planifier("billet prêt", async () => {
+    // Billet PDF avec code QR en pièce jointe (envoi sans pièce jointe si la fabrication échoue).
+    let pieces: { nom: string; contenu: Uint8Array; mime: string }[] = [];
+    try {
+      const inscription = await chargerInscriptionPourBillet(d.code);
+      if (inscription) pieces = [{ nom: `billet-${d.code}.pdf`, contenu: await genererBilletPdf(inscription), mime: "application/pdf" }];
+    } catch (e) {
+      console.error("Billet PDF : fabrication impossible", e);
+    }
+    await envoyerCourriel({
       a: d.courriel,
       type: "evenement.billet.pret",
+      pieces,
       sujet: `Votre billet est prêt : ${d.evenement.titre}`,
       ...gabarit({
-        titre: "Paiement confirmé — voici votre billet",
+        titre: d.gratuit ? "Inscription confirmée — voici votre billet" : "Paiement confirmé — voici votre billet",
         paragraphes: [
           `Bonjour ${d.prenom},`,
-          `Votre paiement pour « ${d.evenement.titre} » est confirmé. Merci !`,
+          d.gratuit
+            ? `Votre inscription à « ${d.evenement.titre} » est confirmée. Merci !`
+            : `Votre paiement pour « ${d.evenement.titre} » est confirmé. Merci !`,
           descriptionEvenement(d.evenement),
           `Code de votre billet : ${d.code}`,
-          "Présentez le code QR affiché sur votre billet à l'entrée. Il ne peut être scanné qu'une seule fois.",
+          "Votre billet est joint à ce courriel au format PDF. Présentez son code QR à l'entrée, imprimé ou sur votre téléphone : il ne peut être scanné qu'une seule fois.",
         ],
-        bouton: { libelle: "Ouvrir mon billet et mon code QR", url: d.urlBillet },
-        note: "Conservez ce courriel ou ajoutez la page du billet à votre écran d'accueil : elle reste accessible sans compte.",
+        bouton: { libelle: "Ouvrir mon billet en ligne", url: d.urlBillet },
+        note: "Conservez ce courriel : le billet en ligne reste accessible sans compte.",
       }),
-    }),
-  );
+    });
+  });
 }
 
 /** Prévenir le participant que son inscription est annulée. */

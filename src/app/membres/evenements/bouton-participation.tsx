@@ -8,7 +8,7 @@ export function BoutonParticipation({ evenementId, inscrit, participants }: { ev
   const [etat, action, enCours] = useActionState(basculerParticipationAction, undefined);
   // Après l'action, la page est rafraîchie : `inscrit` et `participants` viennent du serveur.
   return (
-    <form action={action} className="mt-3 flex flex-wrap items-center gap-3 sm:ml-[5.25rem]">
+    <form action={action} className="flex flex-wrap items-center gap-3">
       <input type="hidden" name="evenementId" value={evenementId} />
       {inscrit ? (
         <>
@@ -23,7 +23,7 @@ export function BoutonParticipation({ evenementId, inscrit, participants }: { ev
         <button
           type="submit"
           disabled={enCours}
-          className="rounded-md border-2 border-aura-navy px-4 py-1.5 text-sm font-semibold text-aura-navy hover:bg-aura-navy hover:text-white disabled:opacity-50"
+          className="rounded-full bg-aura-navy px-5 py-2 text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
         >
           {enCours ? "Inscription…" : "Je participe"}
         </button>
